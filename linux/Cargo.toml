@@ -16,7 +16,7 @@ libc = "0.2"
 gtk4 = { version = "0.11", features = ["v4_10"] }
 cairo-rs = { version = "0.22", features = ["png"] }
 pangocairo = "0.22"
-zbus = "6"
+zbus = "5"
 
 [profile.release]
 opt-level = "s"
