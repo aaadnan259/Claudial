@@ -328,7 +328,7 @@ impl CardView {
         let _ = c.cr.restore();
     }
 
-    // ------------------------------------------------------------ header
+    // header
     fn draw_header(&self, c: &Canvas<'_>, t: &Theme, m: &Model, ctx: &CardCtx<'_>, y: f32) {
         spark(c, t, PAD_X, y + 5.0, 20.0);
         let tx = PAD_X + 20.0 + 9.0;
@@ -407,7 +407,7 @@ impl CardView {
         }
     }
 
-    // ------------------------------------------------------------ limits
+    // limits
     fn grad_or_sub(c: &Canvas<'_>, t: &Theme, lv: Level, x: f32, y: f32, w: f32, h: f32, stale: bool) -> Brush {
         if stale {
             return c.solid(t.sub);
@@ -515,7 +515,7 @@ impl CardView {
         }
     }
 
-    // ------------------------------------------------------------ forecast
+    // forecast
     fn draw_forecast(&self, c: &Canvas<'_>, t: &Theme, text: &str, lv: FcLevel, y: f32) {
         let muted = lv == FcLevel::Muted;
         let level = match lv {
@@ -542,7 +542,7 @@ impl CardView {
         c.text(text, 12.5, weight, tx, y, CW - 14.0, 18.0, Align::Left, &b);
     }
 
-    // ------------------------------------------------------------ timeline
+    // timeline
     fn draw_timeline(&self, c: &Canvas<'_>, t: &Theme, m: &Model, y: f32) {
         let Some(tl) = &m.timeline else { return };
         let faint = c.solid(t.faint);
@@ -634,7 +634,7 @@ impl CardView {
         c.text("now", 10.0, 400, cxn - 30.0, ly2, 60.0, 13.0, Align::Center, &sub);
     }
 
-    // ------------------------------------------------------------ footer
+    // footer
     fn draw_footer(&self, c: &Canvas<'_>, t: &Theme, m: &Model, y: f32) {
         let stale = m.fresh.state == FreshState::Stale;
         let ivl = format!("every {}", m.interval_label);

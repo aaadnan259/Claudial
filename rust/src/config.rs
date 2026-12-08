@@ -307,7 +307,7 @@ impl Store {
     }
 }
 
-// ------------------------------------------------------------------ log
+// log
 static LOG_LOCK: OnceLock<Mutex<()>> = OnceLock::new();
 
 /// Append a line to widget.log (rotates at 512 KB).

@@ -110,7 +110,7 @@ fn current(ctx: &CardCtx<'_>, key: &str) -> Value {
 }
 
 impl CardView {
-    // ------------------------------------------------------------ activity
+    // activity
     pub(crate) fn draw_activity(&self, c: &Canvas<'_>, t: &Theme, ctx: &CardCtx<'_>, mut y: f32) {
         y += 16.0;
         c.fill_rect(PAD_X, y, CW, 1.0, 0.0, t.line);
@@ -249,7 +249,7 @@ impl CardView {
         c.text(&txt, 11.5, 400, x, y, w, bh, Align::Center, &c.solid(Rgba(1.0, 1.0, 1.0, 1.0)));
     }
 
-    // ------------------------------------------------------------ settings
+    // settings
     pub(crate) fn draw_settings(&self, c: &Canvas<'_>, t: &Theme, ctx: &CardCtx<'_>, mut y: f32) {
         let fg = c.solid(t.fg);
         let sub = c.solid(t.sub);

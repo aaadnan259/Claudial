@@ -11,7 +11,7 @@
 <p align="center">
   <b>Your Claude plan limits, always in view.</b><br>
   A native desktop monitor for <b>Windows 11</b>, <b>macOS</b>, and <b>Linux</b> that shows how much of your<br>
-  <b>5-hour session</b> and <b>weekly</b> limit you've used — live, with a pace forecast.
+  <b>5-hour session</b> and <b>weekly</b> limit you've used, live, with a pace forecast.
 </p>
 
 <p align="center">
@@ -79,13 +79,13 @@ If you use **Claude Pro** or **Claude Max**, your plan has two usage limits: a r
 | Feature | What you get |
 |---|---|
 | **Live session & weekly %** | The exact same numbers as Claude's own usage screen, with countdowns showing when each limit resets. |
-| **Color that means something** | Calm teal while you have room, **amber at 75%**, and **red at 90%**. |
+| **Colors by usage** | Calm teal while you have room, **amber at 75%**, and **red at 90%**. |
 | **Pace forecast** | Tells you *"At this pace, limit in ~1h 30m"*, estimated from your last 30 minutes of use, alongside a 5-hour timeline. |
-| **Honest when out of date** | If you're offline or signed out, the numbers turn **grey with an amber dot** instead of pretending old numbers are live. |
-| **Local Claude Code activity** | Estimates tokens used today, over 7 days, tokens/min right now, and a 4-week hourly activity heatmap — read privately from this computer's Claude Code logs. |
+| **Shows when data is old** | If you're offline or signed out, the numbers turn **grey with an amber dot** instead of pretending old numbers are live. |
+| **Local Claude Code activity** | Estimates tokens used today, over 7 days, tokens/min right now, and a 4-week hourly activity heatmap, all read from this computer's Claude Code logs. |
 | **Helpful alerts** *(Windows & Linux)* | Optional desktop notifications at 75% and 90%, when a limit resets, and when you're on pace to hit 100%. |
-| **Light & Dark — app and icon** | Follows your system theme (or lock Light/Dark), including a choice between **Dark Glass** and **Warm Light** app icons. |
-| **Fast & lightweight** | Built natively — a single **~1.3 MB** program on Windows (Rust/Direct2D), a zero-dependency **Swift/SwiftUI** app on macOS, and a single **~2.3 MB** Rust/GTK4 binary on Linux. |
+| **Light and dark** | Follows your system theme (or lock Light/Dark), including a choice between **Dark Glass** and **Warm Light** app icons. |
+| **Small and fast** | Built natively: a single **~1.3 MB** program on Windows (Rust/Direct2D), a zero-dependency **Swift/SwiftUI** app on macOS, and a single **~2.3 MB** Rust/GTK4 binary on Linux. |
 
 <p align="center">
   <img src="docs/images/windows/pill-states.png" width="540" alt="The Windows pill at 52% (teal), 80% (amber), and 93% (red)">
@@ -125,9 +125,9 @@ Claudial has **no login screen of its own** and **never asks for your password**
    - **macOS:** Open **Terminal** from *Applications → Utilities*, or press `⌘Space` and search for **Terminal**.
    - **Linux:** Open your terminal app (or press `Ctrl+Alt+T` on Ubuntu/GNOME).
 3. Type `claude` and press **Enter**.
-4. If it asks you to sign in, type `/login` and press **Enter**. Your browser will open — sign in to your Claude account and approve access, then type `/exit` and close the terminal.
+4. If it asks you to sign in, type `/login` and press **Enter**. Your browser will open. Sign in to your Claude account and approve access, then type `/exit` and close the terminal.
 
-That's it! If Claudial is already running, your numbers appear automatically within a few seconds — no restart needed. Until you finish this step, the card displays these instructions with **Check again** and **Setup guide** buttons.
+If Claudial is already running, your numbers appear automatically within a few seconds, with no restart needed. Until you finish this step, the card displays these instructions with **Check again** and **Setup guide** buttons.
 
 <details>
 <summary>See what the first-run setup card looks like</summary>
@@ -154,7 +154,7 @@ That's it! If Claudial is already running, your numbers appear automatically wit
    ```
 3. If Windows shows **"Windows protected your PC"**, click **More info → Run anyway**. *(Claudial isn't code-signed yet, so Windows SmartScreen shows this warning on first run.)*
 
-The installer copies Claudial to `%LOCALAPPDATA%\Programs\Claudial`, adds **Claudial** to your Start Menu and Desktop, turns on **Start with Windows**, and launches it right away. From then on, open it from the Start Menu like any normal app — clicking it while it's already running pops the details card open.
+The installer copies Claudial to `%LOCALAPPDATA%\Programs\Claudial`, adds **Claudial** to your Start Menu and Desktop, turns on **Start with Windows**, and launches it right away. From then on, open it from the Start Menu like any normal app. Clicking it while it's already running opens the details card.
 
 **Updating from Claude Usage Widget?** Run the new file with `--install` the same way. It closes the old one, copies your settings and history from `%APPDATA%\ClaudeUsageWidget` to `%APPDATA%\Claudial`, replaces the old shortcuts and the Start-with-Windows entry, and leaves the old program folder (`%LOCALAPPDATA%\Programs\ClaudeUsageWidget`) for you to delete.
 
@@ -162,7 +162,7 @@ The installer copies Claudial to `%LOCALAPPDATA%\Programs\Claudial`, adds **Clau
 <summary><b>More Windows options:</b> verify SHA-256 checksum, build from source, or uninstall</summary>
 
 #### Verify your download (optional)
-Download the matching `.sha256` file from Releases into the same folder and run this in PowerShell — it prints `True` if the file matches what was published:
+Download the matching `.sha256` file from Releases into the same folder and run this in PowerShell. It prints `True` if the file matches what was published:
 ```powershell
 (Get-FileHash .\Claudial-vX.Y.Z-windows-x64.exe).Hash -eq (Get-Content .\Claudial-vX.Y.Z-windows-x64.exe.sha256).Split(' ')[0]
 ```
@@ -175,7 +175,7 @@ cd Claudial\rust
 cargo build --release
 .\target\release\Claudial.exe --install
 ```
-To update later: `git pull`, `cargo build --release`, and run `--install` again — it automatically replaces the running copy.
+To update later: `git pull`, `cargo build --release`, and run `--install` again. It replaces the running copy automatically.
 
 #### Uninstall (Windows)
 1. Quit Claudial: right-click the pill or system tray icon → **Quit**.
@@ -201,13 +201,13 @@ To update later: `git pull`, `cargo build --release`, and run `--install` again 
 **Updating from Claude Usage Widget?** Quit it and move `ClaudeUsageWidget.app` to the Bin. Claudial copies your settings and history over when it first starts. Then check **Launch at login** in its settings (turn it off and on again if it doesn't start at your next login).
 
 > [!NOTE]
-> **Keychain prompt:** macOS may ask whether **"security"** can access **"Claude Code-credentials"** in your Keychain. That's macOS asking permission for Claudial to read your Claude Code sign-in. Choose **Always Allow** so it doesn't ask again. *(Please don't disable Gatekeeper globally — it isn't needed.)*
+> **Keychain prompt:** macOS may ask whether **"security"** can access **"Claude Code-credentials"** in your Keychain. That's macOS asking permission for Claudial to read your Claude Code sign-in. Choose **Always Allow** so it doesn't ask again. *(Please don't disable Gatekeeper globally. It isn't needed.)*
 
 <details>
 <summary><b>More macOS options:</b> verify SHA-256 checksum, CLI diagnostics, or uninstall</summary>
 
 #### Verify your download (optional)
-Put the matching `.sha256` file next to the DMG and run in Terminal — it prints `OK` if verified:
+Put the matching `.sha256` file next to the DMG and run in Terminal. It prints `OK` if verified:
 ```bash
 shasum -a 256 -c Claudial-vX.Y.Z-macOS-universal.dmg.sha256
 ```
@@ -227,15 +227,15 @@ Click the menu bar ring → **⚙** → turn off **Launch at login** (if enabled
 
 ## Install on Linux
 
-**Option A — Ubuntu / Debian (`.deb` package):**
+**Option A: Ubuntu / Debian (`.deb` package):**
 1. Download `Claudial-vX.Y.Z-linux-x64.deb` from the **[Releases page](https://github.com/aaadnan259/Claudial/releases)**.
 2. Install it:
    ```bash
    sudo apt install ./Claudial-vX.Y.Z-linux-x64.deb
    ```
-3. Launch **Claudial** from your application menu (or run `claudial` in a terminal). A ring and percentage appear in your top bar — click it for the details card, and click **⚙** to toggle **Start at login** or **Weekly % in top bar**.
+3. Launch **Claudial** from your application menu (or run `claudial` in a terminal). A ring and percentage appear in your top bar. Click it for the details card, and click **⚙** to toggle **Start at login** or **Weekly % in top bar**.
 
-**Option B — Any Linux distro (`.tar.gz` self-installer, no sudo needed):**
+**Option B: Any Linux distro (`.tar.gz` self-installer, no sudo needed):**
 1. Download `Claudial-vX.Y.Z-linux-x64.tar.gz` from **[Releases](https://github.com/aaadnan259/Claudial/releases)**, extract it, and run:
    ```bash
    ./claudial --install
@@ -243,7 +243,15 @@ Click the menu bar ring → **⚙** → turn off **Launch at login** (if enabled
    This installs `claudial` to `~/.local/bin/claudial`, adds **Claudial** to your app menu with Dark/Light icons, turns on **Start at login**, and launches it right away.
 
 > [!NOTE]
-> **Top-bar icon & drop-down popover on GNOME:** On GNOME (Ubuntu, Fedora, Debian, Arch — GNOME 45–50), `--install` and the `.deb` package include Claudial's native GNOME Shell companion extension (`claudial@aaadnan259.github.io`) so **single left-click** on the top-bar ring drops the details card straight down from the top bar (just like macOS) and **right-click** opens the quick menu. On KDE Plasma, XFCE, Cinnamon, and Sway/Waybar, Claudial uses `StatusNotifierItem` automatically with zero setup.
+> **Top-bar icon & drop-down popover on GNOME:** On GNOME (Ubuntu, Fedora, Debian, Arch; GNOME 45–50), `--install` and the `.deb` package include Claudial's native GNOME Shell companion extension (`claudial@aaadnan259.github.io`) so **single left-click** on the top-bar ring drops the details card straight down from the top bar (like on macOS) and **right-click** opens the quick menu. On KDE Plasma, XFCE, Cinnamon, and Sway/Waybar, Claudial uses `StatusNotifierItem` automatically with zero setup.
+>
+> **If the card opens in the middle of the screen instead of dropping down,** the extension isn't running. Turn it on with:
+>
+> ```bash
+> gnome-extensions enable claudial@aaadnan259.github.io
+> ```
+>
+> Check that it says `State: ACTIVE` with `gnome-extensions info claudial@aaadnan259.github.io`. If it stays `INITIALIZED`, user extensions may be switched off. Turn them on with `gsettings set org.gnome.shell disable-user-extensions false`. You may need to log out and back in once.
 
 <details>
 <summary><b>More Linux options:</b> verify SHA-256 checksum, CLI diagnostics, build from source, or uninstall</summary>
@@ -297,10 +305,10 @@ cargo build --release
 **Opening & closing the card**
 - **Windows:** Click the glass pill, its taskbar button, or the system tray icon. Click outside or press **Esc** to close.
 - **macOS:** Click the ring in the menu bar. Click outside, click the ring again, or press **Esc** to close.
-- **Linux:** Click the ring in the top bar — on GNOME it drops down directly below the ring (just like macOS); on other desktops it opens the floating card window. Click outside or press **Esc** to close.
+- **Linux:** Click the ring in the top bar. On GNOME it drops down below the ring, like on macOS; on other desktops it opens the floating card window. Click outside or press **Esc** to close.
 
 **Moving & quick menus**
-- **Drag the pill (Windows):** Move it anywhere on screen — even onto the taskbar. It remembers its spot.
+- **Drag the pill (Windows):** Move it anywhere on screen, even onto the taskbar. It remembers its spot.
 - **Right-click** the pill (Windows), the card (macOS & Linux), or the top-bar icon (Linux) for **Refresh now**, **Open data folder**, **Quit**, and (on Windows) pill style or position reset.
 
 **Inside the details card**
@@ -308,7 +316,7 @@ cargo build --release
 - **⚙** opens Settings.
 - **‹ ›** browses your activity heatmap back up to **4 weeks**; hover any square for its numbers.
 - **↻** *(or `⌘R` on macOS, `Ctrl+R` on Linux)* refreshes now.
-- **Smart auto-hide (Windows):** By default, the pill appears while you're using Claude and hides 5 minutes after you stop — alerts and the tray icon stay active. *(On very short Mac screens, the activity section folds away automatically so the card fits comfortably.)*
+- **Smart auto-hide (Windows):** By default, the pill appears while you're using Claude and hides 5 minutes after you stop. Alerts and the tray icon stay active. *(On very short Mac screens, the activity section folds away automatically so the card fits comfortably.)*
 
   </td>
   </tr>
@@ -318,7 +326,7 @@ cargo build --release
 
 - **Session (5-hour):** How much of your current 5-hour allowance you've used. The 5-hour window starts with your first message and resets 5 hours later.
 - **Weekly:** How much of your 7-day allowance you've used, and when it resets.
-- **Account-wide vs. this computer:** Your **Session %** and **Weekly %** come straight from Anthropic and cover your **entire Claude account** (claude.ai in browsers, desktop/mobile apps, and Claude Code on every machine). The **Claude Code activity** section (tokens today, 7-day total, tokens/min, heatmap) is counted **only from this computer's local Claude Code logs** and is a personal estimate — not Anthropic's billing. That's why percentages can rise while local activity stays flat if you used Claude on another device.
+- **Account-wide vs. this computer:** Your **Session %** and **Weekly %** come straight from Anthropic and cover your **entire Claude account** (claude.ai in browsers, desktop/mobile apps, and Claude Code on every machine). The **Claude Code activity** section (tokens today, 7-day total, tokens/min, heatmap) is counted **only from this computer's local Claude Code logs** and is a personal estimate, not Anthropic's billing figure. That's why percentages can rise while local activity stays flat if you used Claude on another device.
 - **5-hour timeline:** The **solid line** is measured history; the **dashed line** is a pace projection (never a measurement).
 - **Grey numbers with an amber dot:** The last values Claudial knew when it couldn't refresh. Hover the pill (Windows) or check the bottom line of the card (macOS) to see why.
 
@@ -330,13 +338,13 @@ Click **⚙** in the card to customize Claudial:
 
 | Setting | Windows | macOS | Linux | Details |
 |---|:---:|:---:|:---:|---|
-| **Theme** | ✅ | ✅ | ✅ | Auto (follow OS), Dark, or Light |
-| **App icon** | ✅ | ✅ | ✅ | **Dark Glass** (default) or **Warm Light** — independent of app theme |
-| **Refresh interval** | ✅ | ✅ | ✅ | Every 30 s to 5 min *(2 min default)* |
-| **Start / Launch at login** | ✅ | ✅ | ✅ | On by default on Windows & Linux `--install`; opt-in on macOS |
-| **Pill style & visibility** | ✅ | — | — | Bars, ring, or text · Fade when idle · Show only while using Claude · Hide during fullscreen · Taskbar button with progress |
-| **Alerts** | ✅ | Not yet | ✅ | Notify at 75% and 90%, on limit reset, and when on pace to hit 100% |
-| **Top bar & model limits** | — | ✅ | ✅ | Show weekly % next to session % in top bar · Show per-model weekly limits |
+| **Theme** | Yes | Yes | Yes | Auto (follow OS), Dark, or Light |
+| **App icon** | Yes | Yes | Yes | **Dark Glass** (default) or **Warm Light**, independent of app theme |
+| **Refresh interval** | Yes | Yes | Yes | Every 30 s to 5 min *(2 min default)* |
+| **Start / Launch at login** | Yes | Yes | Yes | On by default on Windows & Linux `--install`; opt-in on macOS |
+| **Pill style & visibility** | Yes | - | - | Bars, ring, or text · Fade when idle · Show only while using Claude · Hide during fullscreen · Taskbar button with progress |
+| **Alerts** | Yes | Not yet | Yes | Notify at 75% and 90%, on limit reset, and when on pace to hit 100% |
+| **Top bar & model limits** | - | Yes | Yes | Show weekly % next to session % in top bar · Show per-model weekly limits |
 
 <details>
 <summary><b>Settings screenshots & where files are saved</b></summary>
@@ -377,7 +385,7 @@ Click **⚙** in the card to customize Claudial:
 <summary><b>Nothing appears after opening Claudial</b></summary>
 
 - **Windows:** By default, the pill only shows while you're actively using Claude. Open it from the Start Menu or click the system tray icon to open the card. If it still doesn't appear, inspect `%APPDATA%\Claudial\widget.log`.
-- **macOS:** Look for a small ring in the menu bar. On notched MacBooks with a crowded menu bar, it may sit behind the notch — try closing a few menu bar items or using a menu bar manager.
+- **macOS:** Look for a small ring in the menu bar. On notched MacBooks with a crowded menu bar, it may sit behind the notch. Try closing a few menu bar items or using a menu bar manager.
 - **Linux:** Look for the ring and percentage in your top bar. Launching `claudial` again while it's running immediately pops the card open. On vanilla GNOME without Ubuntu AppIndicators, install the *AppIndicator and KStatusNotifierItem Support* extension, or run `claudial --window` to inspect the card directly. Logs live in `~/.config/Claudial/widget.log`.
 
 </details>
@@ -389,9 +397,9 @@ Claudial keeps your last known numbers visible while clearly marking them out of
 
 | Reason | What to do |
 |---|---|
-| **Offline / Can't reach Anthropic** | Check your internet connection. Otherwise do nothing — it retries at 10 s, 20 s, 40 s, and 80 s and recovers automatically. |
+| **Offline / Can't reach Anthropic** | Check your internet connection. Otherwise do nothing. It retries at 10 s, 20 s, 40 s, and 80 s and recovers automatically. |
 | **Sign-in expired** | Open a terminal and run `claude`. Claude Code renews its sign-in and Claudial picks it up automatically (run `/login` if Claude Code asks). |
-| **Rate-limited, retrying** | Nothing needed — Anthropic asked it to slow down, so it backs off and retries safely. |
+| **Rate-limited, retrying** | Nothing needed. Anthropic asked it to slow down, so it backs off and retries safely. |
 | **Not signed in** | Follow [Before you start](#before-you-start). Numbers appear within seconds of `/login`. |
 | **Claude Code not set up** | Claude Code isn't installed yet. Follow [Before you start](#before-you-start). |
 | **Unexpected response** | Anthropic returned an unfamiliar response format. Claudial keeps retrying; if it persists for over a day, check for an update. |
@@ -425,8 +433,8 @@ Both builds are currently unsigned / unnotarized, triggering Gatekeeper (macOS) 
 ## Privacy and security
 
 - **Only talks to Anthropic over HTTPS**, using your existing Claude Code sign-in:
-  - `api.anthropic.com` — fetches your usage numbers (Windows, macOS, and Linux).
-  - `console.anthropic.com` (and `platform.claude.com` as fallback) — **Windows only**, to refresh an expired OAuth sign-in the same way Claude Code does. The macOS and Linux apps are strictly read-only and never modify or renew your token.
+  - `api.anthropic.com`: fetches your usage numbers (Windows, macOS, and Linux).
+  - `console.anthropic.com` (and `platform.claude.com` as fallback): **Windows only**, to refresh an expired OAuth sign-in the same way Claude Code does. The macOS and Linux apps are strictly read-only and never modify or renew your token.
 - **No analytics, no tracking, no third-party servers.** Neither app follows HTTP redirects, so credentials can never be forwarded elsewhere.
 - **Your token** is never written to logs, shown on screen, or passed on a command line.
 - **Your password** is never asked for.
@@ -452,7 +460,7 @@ flowchart LR
 
 - **Polling & recovery:** Usage is polled every 2 minutes by default, with exponential backoff on rate limits, quick retries when offline, and an immediate refresh upon waking from sleep.
 - **Pace forecast:** Fits a line to your last 30 minutes of usage and pauses automatically whenever data goes stale.
-- **Native performance:** Windows renders with Direct2D over Windows 11 acrylic glass in a single **~1.3 MB** executable (measured idle: 12–17 MB of private memory, 0.5–2% of one CPU core). macOS is a pure **Swift / SwiftUI / AppKit** universal app with zero external dependencies.
+- **Size and speed:** Windows renders with Direct2D over Windows 11 acrylic glass in a single **~1.3 MB** executable (measured idle: 12–17 MB of private memory, 0.5–2% of one CPU core). macOS is a pure **Swift / SwiftUI / AppKit** universal app with zero external dependencies.
 
 ---
 
