@@ -39,6 +39,13 @@
 <br>
 
 <p align="center">
+  <a href="docs/media/claudial-launch.mp4"><img src="docs/media/claudial-launch.jpg" width="720" alt="Claudial launch video (27 seconds)"></a>
+  <br>
+  <sub>▶ <a href="docs/media/claudial-launch.mp4">Watch the 27-second launch video</a></sub>
+</p>
+<br>
+
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/windows/card-rings.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/images/windows/card-rings-light.png">
