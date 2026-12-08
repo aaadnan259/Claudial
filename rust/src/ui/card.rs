@@ -253,7 +253,7 @@ impl CardView {
         self.draw_cell_tip(c, ctx, h);
     }
 
-    // ------------------------------------------------------------ header
+    // header
     fn draw_header(&self, c: &Canvas, t: &Theme, m: &Model, y: f32) {
         spark(c, t, PAD_X, y + 5.0, 20.0);
         let tx = PAD_X + 20.0 + 9.0;
@@ -333,7 +333,7 @@ impl CardView {
         }
     }
 
-    // ------------------------------------------------------------ limits
+    // limits
     fn grad_or_sub(c: &Canvas, t: &Theme, lv: Level, x: f32, y: f32, w: f32, h: f32, stale: bool) -> Option<ID2D1Brush> {
         if stale {
             return c.solid_brush(t.sub);
@@ -444,7 +444,7 @@ impl CardView {
         }
     }
 
-    // ------------------------------------------------------------ forecast
+    // forecast
     fn draw_forecast(&self, c: &Canvas, t: &Theme, text: &str, lv: FcLevel, y: f32) {
         let muted = lv == FcLevel::Muted;
         let level = match lv { FcLevel::Warn => Level::Warn, FcLevel::Crit => Level::Crit, _ => Level::Ok };
@@ -464,7 +464,7 @@ impl CardView {
         }
     }
 
-    // ------------------------------------------------------------ timeline
+    // timeline
     fn draw_timeline(&self, c: &Canvas, t: &Theme, m: &Model, y: f32) {
         let Some(tl) = &m.timeline else { return };
         // header: label + legend
@@ -561,7 +561,7 @@ impl CardView {
         }
     }
 
-    // ------------------------------------------------------------ footer
+    // footer
     fn draw_footer(&self, c: &Canvas, t: &Theme, m: &Model, y: f32) {
         let stale = m.fresh.state == FreshState::Stale;
         let (txt, col) = if stale {

@@ -263,7 +263,7 @@ impl Store {
     }
 }
 
-// ------------------------------------------------------------------ logging
+// logging
 static LOG_LOCK: OnceLock<Mutex<()>> = OnceLock::new();
 
 pub fn log_line(msg: &str) {

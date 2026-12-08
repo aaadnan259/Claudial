@@ -317,7 +317,7 @@ impl App {
         (self.px(w), self.px(h))
     }
 
-    // ---------------------------------------------------------------- placement
+    // placement
     fn place_pill(&mut self) {
         self.place_pill_at(None);
     }
@@ -363,7 +363,7 @@ impl App {
         self.place_pill();
     }
 
-    // ---------------------------------------------------------------- drawing
+    // drawing
     fn draw(&mut self) {
         let (w, h) = self.pill_size();
         if self.surface.is_none() {
@@ -402,7 +402,7 @@ impl App {
         self.anim_on = want;
     }
 
-    // ---------------------------------------------------------------- model → UI
+    // model → UI
     fn push(&mut self, force: bool) {
         let lim = self.limits.snapshot();
         self.model = build_model(&lim, &self.history, self.interval(), now());
@@ -533,7 +533,7 @@ impl App {
         }
     }
 
-    // ---------------------------------------------------------------- main tick (1 s)
+    // main tick (1 s)
     fn on_tick(&mut self) {
         // CUW_TEST_CRASH=1 (testing only): crash the UI thread 5 s in, to check the restart.
         if self.tick == 5 && std::env::var_os("CUW_TEST_CRASH").is_some() {
@@ -675,7 +675,7 @@ impl App {
         logf!("pill {}", if want { "shown" } else if self.hidden_fs { "hidden (fullscreen)" } else { "hidden (Claude not in use)" });
     }
 
-    // ---------------------------------------------------------------- menus / actions
+    // menus / actions
     fn pill_menu(&self) -> Vec<MenuItem> {
         let style = self.view.style.as_str();
         vec![
@@ -768,7 +768,7 @@ impl App {
         }
     }
 
-    // ---------------------------------------------------------------- card
+    // card
     fn toggle_card(&mut self) {
         if self.card_open {
             self.hide_card();
@@ -1044,7 +1044,7 @@ impl App {
         unsafe { PostQuitMessage(0) };
     }
 
-    // ---------------------------------------------------------------- pill input
+    // pill input
     fn on_lbutton_down(&mut self) {
         unsafe { SetCapture(self.pill) };
         self.drag = Some(Drag { start_cursor: W::cursor_pos(), start_pos: self.pos, moved: false });

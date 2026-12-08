@@ -22,7 +22,7 @@ pub fn level(pct: f64) -> Level {
     }
 }
 
-// ------------------------------------------------------------------ formatting
+// formatting
 pub fn fmt_tokens(n: f64) -> String {
     if n >= 1e9 {
         format!("{:.1}B", n / 1e9)
@@ -113,7 +113,7 @@ pub fn fmt_short_day(t: &DateTime<Utc>) -> String {
     format!("{} {}", local.format("%a"), hour.trim_start_matches('0'))
 }
 
-// ------------------------------------------------------------------ freshness / verdict
+// freshness / verdict
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FreshState {
     Fresh,
@@ -188,7 +188,7 @@ pub fn forecast_verdict(pct: f64, eta_now: Option<f64>, left: Option<f64>) -> Ve
     }
 }
 
-// ------------------------------------------------------------------ model
+// model
 #[derive(Clone, Debug, PartialEq)]
 pub struct Row {
     pub key: String,
