@@ -36,9 +36,9 @@
 <br>
 
 <p align="center">
-  <a href="docs/media/claudial-launch.mp4"><img src="docs/media/claudial-launch.jpg" width="720" alt="Claudial launch video (20 seconds)"></a>
+  <a href="docs/media/claudial-launch.mp4"><img src="docs/media/claudial-launch.jpg" width="720" alt="Claudial launch video (27 seconds)"></a>
   <br>
-  <sub>▶ <a href="docs/media/claudial-launch.mp4">Watch the 20-second launch video</a></sub>
+  <sub>▶ <a href="docs/media/claudial-launch.mp4">Watch the 27-second launch video</a></sub>
 </p>
 <br>
 
