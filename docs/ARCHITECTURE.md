@@ -1,6 +1,6 @@
 # Claudial Architecture
 
-Claudial is a native usage monitor for Claude Pro/Max plans on **Windows 11** (`rust/`) and **macOS 14+** (`macos/`). Both apps display the same 5-hour session and 7-day weekly limits, pace forecast, 5-hour timeline, and local Claude Code activity.
+Claudial is a native usage monitor for Claude Pro/Max plans on **Windows 11** (`rust/`), **macOS 14+** (`macos/`), and **Linux** (`linux/`). All three apps display the same 5-hour session and 7-day weekly limits, pace forecast, 5-hour timeline, and local Claude Code activity.
 
 ## Repository layout
 
@@ -28,11 +28,21 @@ macos/                      macOS 14+ universal menu bar app (SwiftUI + AppKit, 
     Platform/               AppIcon, CardWindow, Diagnostics, EscToClose, LoginItem, Snapshot
   scripts/                  build_app.sh (universal + ad-hoc sign), make_dmg.sh, make_icon.swift
 
-shared/fixtures/parity_cases.json   cross-platform rules checked by both `cargo test` and `swift test`
+linux/                      Linux native top-bar & card app (Rust + GTK4 + Cairo + zbus D-Bus)
+  src/main.rs               CLI flags (--version, --diagnose, --demo, --window, --install, --uninstall, --snapshot)
+  src/config.rs             XDG paths (~/.config/Claudial), legacy migration, config.json / state.json, rotating log
+  src/model.rs, alerts.rs   pure view-model, freshness, forecast, timeline, and desktop alert deduplication
+  src/data/                 fetch.rs (read-only curl), history.rs, logs.rs (Unix dev/ino tailing scanner)
+  src/platform/             tray.rs (D-Bus SNI + XAyatanaLabel + dbusmenu), notify.rs, portal.rs (theme + logind wake),
+                            single_instance.rs (Unix socket), autostart.rs, install.rs, diagnose.rs
+  src/ui/                   canvas.rs (Cairo + PangoCairo), card.rs, card_extra.rs, tray_icon.rs, anim.rs, theme.rs, app.rs
+  scripts/                  make_tarball.sh, make_deb.sh, mock_network_test.py
+
+shared/fixtures/parity_cases.json   cross-platform rules checked by `rust/`, `macos/`, and `linux/` tests
 assets/                     app-dark.ico, app-light.ico, make_icon.py (requires Pillow)
 ```
 
-Change shared formatting, freshness, or verdict rules in `shared/fixtures/parity_cases.json` first, then update both `rust/` and `macos/`.
+Change shared formatting, freshness, or verdict rules in `shared/fixtures/parity_cases.json` first, then update `rust/`, `macos/`, and `linux/`.
 
 ## Data flow
 
@@ -51,6 +61,7 @@ flowchart LR
 - **Endpoint:** `GET https://api.anthropic.com/api/oauth/usage` with `Authorization: Bearer <token>` and `anthropic-beta: oauth-2025-04-20`. This is an undocumented endpoint shared with Claude Code's `/usage`. Responses without any known window are treated as an error (`Unexpected response`) and never overwrite cached values with `0%`.
 - **Windows auth (`rust/src/data/fetch.rs`):** Reads `~/.claude/.credentials.json` (respecting `CLAUDE_CONFIG_DIR`). When expired or on `401`, refreshes via `console.anthropic.com/v1/oauth/token` (fallback `platform.claude.com/v1/oauth/token`), re-reading the file first so it does not clobber a token Claude Code already rotated. Sends HTTP via system `curl.exe`.
 - **macOS auth (`CredentialReader.swift`):** Strictly **read-only**. Reads login Keychain item `Claude Code-credentials` (or `Claude Code-credentials-<8-hex-sha256>` when `CLAUDE_CONFIG_DIR` is set) via `/usr/bin/security`, falling back to `.credentials.json`. Never refreshes tokens, avoiding refresh-token rotation races with Claude Code.
+- **Linux auth (`linux/src/data/fetch.rs`):** Strictly **read-only** like macOS. Reads `~/.claude/.credentials.json` (respecting `CLAUDE_CONFIG_DIR`) and never modifies or rotates refresh tokens. Sends HTTP via system `curl` (`-q --proto =https,http`, no `-L`, secrets on stdin only) and kills in-flight `curl` PIDs on Quit.
 - **Polling & recovery:** Default 120 s interval (minimum 30 s). Manual/early refreshes are throttled to ≥20 s and ignored while rate-limited. Backoff: `429` waits 120 → 240 → 480 → 900 s; offline retries at 10 → 20 → 40 → 80 s. A rejected sign-in is held until Claude Code replaces it, the user explicitly refreshes, or 30 min passes.
 
 ### History, forecast & freshness
@@ -74,27 +85,32 @@ flowchart LR
 - **UI:** `MenuBarExtra(.window)` renders a monochrome template ring (shifting to amber/red at 75%/90%, or grey + amber dot when stale) and opens the 360 pt SwiftUI details card over native popover material.
 - **Services:** `UsageStore` coordinates async polling, wake notifications, and `LogReader` (using an autorelease pool per chunk and decoding only counted fields to keep memory low). Repeating animations use Core Animation rather than `TimelineView` to keep idle CPU under 1%.
 
+### Linux (`linux/`)
+- **Top bar & GNOME popover:** On GNOME Shell 45–50, a thin companion extension (`linux/gnome-extension/claudial@aaadnan259.github.io/`) draws the live top-bar ring + `%` natively and opens an anchored `PanelMenu.Button` drop-down popover on single left-click (right-click for the quick menu). The Rust daemon exposes `dev.claudial.Service` over session D-Bus (`shell_service.rs`) and renders the exact same Cairo `CardView` into a tmpfs BGRA buffer uploaded straight into `St.ImageContent` (`BGRA_8888_PRE`), suppressing the duplicate `StatusNotifierItem` icon while connected. On non-GNOME desktops (KDE Plasma, XFCE, Sway/Waybar), `tray.rs` (`org.kde.StatusNotifierItem` + `com.canonical.dbusmenu`) and the frameless GTK4 `ApplicationWindow` handle display automatically.
+- **UI:** 360 px Cairo + PangoCairo details card shared identically across the GNOME popover, GTK4 fallback window, and headless `--snapshot` PNGs. Redraws only on visible change (60 fps tick active only during open/sweep animations or 90%+ pulse). Closes on `Esc` or click-outside; supports `Ctrl+R` refresh and right-click menu.
+- **System integration:** Auto Dark/Light theme via `org.freedesktop.portal.Settings` (`color-scheme` + live `SettingChanged` signal), instant wake recovery via `org.freedesktop.login1.Manager` `PrepareForSleep` (plus 5 s wall-clock polling steps), desktop alerts via `org.freedesktop.Notifications` (with `notify-send` fallback), single-instance Unix socket in `$XDG_RUNTIME_DIR/claudial.sock`, and XDG autostart (`~/.config/autostart/claudial.desktop`).
+
 ## Data files & configuration
 
-Data lives in `%APPDATA%\Claudial\` (Windows) or `~/Library/Application Support/Claudial/` (macOS): `config.json`, `state.json`, `history.jsonl`, and rotating `widget.log` (512 KB). On first start, if `config.json` is absent and the legacy `ClaudeUsageWidget` folder exists, `config.json`, `state.json`, and `history.jsonl` are copied over once (never overwritten).
+Data lives in `%APPDATA%\Claudial\` (Windows), `~/Library/Application Support/Claudial/` (macOS), or `${XDG_CONFIG_HOME:-~/.config}/Claudial/` (Linux): `config.json`, `state.json`, `history.jsonl`, and rotating `widget.log` (512 KB). On first start, if `config.json` is absent and the legacy `ClaudeUsageWidget` folder exists, `config.json`, `state.json`, and `history.jsonl` are copied over once (never overwritten).
 
 | `config.json` key | Default | Platforms | Purpose |
 |---|---|:---:|---|
-| `limits_refresh_seconds` | `120` | Win, Mac | Usage poll interval (min 30 s) |
-| `logs_refresh_seconds` | `5` | Win, Mac | Local transcript scan interval |
-| `alert_thresholds` | `[75, 90]` | Win | Toast percentages (`[]` disables) |
-| `alert_on_reset` | `true` | Win | Toast on timely limit reset (within 30 m) |
-| `alert_on_forecast` | `true` | Win | Toast when ETA to 100% is under 30 m |
-| `theme` | `"auto"` | Win, Mac | `auto`, `dark`, or `light` |
-| `icon_theme` | `"dark"` | Win, Mac | `dark` (Dark Glass) or `light` (Warm Ceramic) |
-| `show_model_limits` | `false` | Win, Mac | Include per-model `seven_day_*` rows |
+| `limits_refresh_seconds` | `120` | Win, Mac, Linux | Usage poll interval (min 30 s) |
+| `logs_refresh_seconds` | `5` | Win, Mac, Linux | Local transcript scan interval |
+| `alert_thresholds` | `[75, 90]` | Win, Linux | Toast percentages (`[]` disables) |
+| `alert_on_reset` | `true` | Win, Linux | Toast on timely limit reset (within 30 m) |
+| `alert_on_forecast` | `true` | Win, Linux | Toast when ETA to 100% is under 30 m |
+| `theme` | `"auto"` | Win, Mac, Linux | `auto`, `dark`, or `light` |
+| `icon_theme` | `"dark"` | Win, Mac, Linux | `dark` (Dark Glass) or `light` (Warm Ceramic) |
+| `show_model_limits` | `false` | Win, Mac, Linux | Include per-model `seven_day_*` rows |
 | `pill_style` | `"bars"` | Win | `bars`, `ring`, or `text` |
 | `dim_when_idle` | `true` | Win | Fade pill when cursor is away |
 | `show_only_when_using` | `true` | Win | Auto-hide pill 5 m after Claude activity stops |
 | `hide_in_fullscreen` | `true` | Win | Hide pill during fullscreen apps on its monitor |
 | `taskbar_button` | `true` | Win | Show taskbar proxy button with progress overlay |
 | `margin_px` | `8` | Win | Default edge gap from monitor work area |
-| `menu_bar_shows_weekly` | `false` | Mac | Show weekly `%` next to session `%` in menu bar |
+| `menu_bar_shows_weekly` | `false` | Mac, Linux | Show weekly `%` next to session `%` in top bar |
 
 Unknown keys or wrong-type values fall back to defaults. `--demo` and unit tests run purely in memory and never write to disk. `state.json` stores pill position, card view (`rings`/`bars`), autostart init flag, alert deduplication keys (insertion-ordered via `serde_json` `preserve_order`), and last-seen windows.
 
@@ -109,10 +125,11 @@ Unknown keys or wrong-type values fall back to defaults. `--demo` and unit tests
 - **Network & token safety (both):** `CUW_USAGE_URL` and `CUW_TOKEN_URL` only accept loopback hosts (`127.0.0.1`, `localhost`, `[::1]`, no userinfo). Windows calls `curl.exe` with `-q` first (ignore `.curlrc`), `--proto =https,http`, no `-L`, and secrets only on stdin. macOS refuses HTTP redirects via `URLSessionTaskDelegate`.
 - **Sleep & DST safety (both):** Polling waits in 5 s wall-clock steps (OS timers pause during sleep); gaps >30 s trigger wake recovery and reset the watchdog heartbeat. Heatmap boundaries use DST-safe `day_start()` instead of assuming local midnight exists.
 - **Keychain & login items (macOS):** `/usr/bin/security` avoids repeated Keychain prompts across ad-hoc signed updates; metadata timestamps are checked before reading secrets so denied or unchanged items aren't re-prompted. `SMAppService.mainApp` refuses translocated bundles. `Esc` closes the popover via a local event monitor that clicks the status item so its toggle state stays in sync.
+- **Wayland focus & tray (Linux):** `StatusNotifierItem.ProvideXdgActivationToken` is forwarded to GTK4's `set_startup_id` before presenting the card window; focus-loss auto-hide uses a 350 ms post-open grace window so compositor focus handoff doesn't dismiss the card prematurely. When `CUW_DATA_DIR` is set, the single-instance Unix socket lives inside that directory so isolated tests never collide with a running user instance.
 
 ## Testing & diagnostics
 
-- **Unit & parity tests:** `cd rust && cargo test` and `cd macos && swift test` both verify `shared/fixtures/parity_cases.json` plus platform-specific scanner, config, and endpoint tests.
-- **Demo mode (`--demo`):** Uses synthetic usage data and never writes `config.json` or `state.json`. Supported overrides: `CUW_DEMO_OFFLINE=1`, `CUW_DEMO_STILL=1`, `CUW_DEMO_SCENARIO=warn|crit|pending|setup|signin|expired` (plus `denied` and `CUW_DEMO_NO_CHIP=1` on macOS).
-- **Local mocks & diagnostics:** `CUW_DATA_DIR`, `CUW_CREDS_PATH`, `CUW_PROJECTS_DIR`, `CUW_USAGE_URL`, and `CUW_TOKEN_URL` isolate end-to-end tests (`rust/scripts/*_test.py`) against a loopback mock server. macOS also supports `--diagnose` (single live check without UI), `--snapshot <dir>`, and `--window`.
-- **CI & releases:** `.github/workflows/windows.yml` and `.github/workflows/macos.yml` run tests and build artifacts on every PR; pushing a `vX.Y.Z` tag (matching `rust/Cargo.toml`) uploads the Windows `.exe`, universal macOS `.dmg`, and `.sha256` checksums to a draft GitHub Release.
+- **Unit & parity tests:** `cd rust && cargo test`, `cd macos && swift test`, and `cd linux && cargo test` all verify `shared/fixtures/parity_cases.json` plus platform-specific scanner robustness, config, and endpoint tests.
+- **Demo mode (`--demo`):** Uses synthetic usage data and never writes `config.json` or `state.json`. Supported overrides: `CUW_DEMO_OFFLINE=1`, `CUW_DEMO_STILL=1`, `CUW_DEMO_SCENARIO=warn|crit|pending|setup|signin|expired` (plus `denied` on macOS and `CUW_DEMO_NO_CHIP=1` on macOS & Linux).
+- **Local mocks & diagnostics:** `CUW_DATA_DIR`, `CUW_CREDS_PATH`, `CUW_PROJECTS_DIR`, `CUW_USAGE_URL`, and `CUW_TOKEN_URL` isolate end-to-end tests (`rust/scripts/*_test.py`, `linux/scripts/mock_network_test.py`) against a loopback mock server. macOS and Linux also support `--diagnose` (single live check without UI), `--snapshot <dir>` (headless on Linux), and `--window`.
+- **CI & releases:** `.github/workflows/windows.yml`, `macos.yml`, and `linux.yml` run tests and build artifacts on every PR; pushing a `vX.Y.Z` tag (matching `rust/Cargo.toml` and `linux/Cargo.toml`) uploads the Windows `.exe`, universal macOS `.dmg`, Linux `.tar.gz` & `.deb`, and `.sha256` checksums to a draft GitHub Release.

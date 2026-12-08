@@ -1,0 +1,8 @@
+{
+    "uuid": "claudial@aaadnan259.github.io",
+    "name": "Claudial",
+    "description": "Native top-bar ring and drop-down details card for Claudial (Claude plan usage monitor)",
+    "shell-version": ["45", "46", "47", "48", "49", "50"],
+    "url": "https://github.com/aaadnan259/Claudial",
+    "version": 1
+}

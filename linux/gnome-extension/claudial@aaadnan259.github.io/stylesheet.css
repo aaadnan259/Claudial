@@ -1,0 +1,37 @@
+.claudial-panel-box {
+    spacing: 5px;
+    padding: 0 2px;
+}
+
+.claudial-panel-label {
+    font-weight: 600;
+    font-feature-settings: "tnum";
+}
+
+.claudial-popover-item {
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 16px;
+    background-color: transparent !important;
+}
+
+.claudial-popover-item:hover,
+.claudial-popover-item:focus,
+.claudial-popover-item:active {
+    background-color: transparent !important;
+}
+
+.claudial-popover .popup-menu-content {
+    padding: 4px !important;
+    border-radius: 20px;
+}
+
+.claudial-tooltip {
+    background-color: rgba(14, 15, 22, 0.94);
+    color: #f4f5f8;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 11px;
+    max-width: 310px;
+}

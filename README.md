@@ -10,15 +10,17 @@
 
 <p align="center">
   <b>Your Claude plan limits, always in view.</b><br>
-  A small frosted-glass pill for Windows 11 and a menu bar app for macOS that show how much of your<br>
+  A native desktop monitor for <b>Windows 11</b>, <b>macOS</b>, and <b>Linux</b> that shows how much of your<br>
   <b>5-hour session</b> and <b>weekly</b> limit you've used — live, with a pace forecast.
 </p>
 
 <p align="center">
   <a href="#install-on-windows"><img src="https://img.shields.io/badge/Windows_11-Native_Rust_%C2%B7_~1.3_MB-0078D4?style=flat-square&logo=windows11&logoColor=white" alt="Windows 11 · Native Rust ~1.3 MB"></a>
   <a href="#install-on-macos"><img src="https://img.shields.io/badge/macOS_14%2B-Native_Swift_%C2%B7_Universal-111111?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+ · Native Swift Universal"></a>
+  <a href="#install-on-linux"><img src="https://img.shields.io/badge/Linux-Native_Rust_%C2%B7_GTK4_%C2%B7_~2.3_MB-E95420?style=flat-square&logo=linux&logoColor=white" alt="Linux · Native Rust GTK4 ~2.3 MB"></a>
   <a href="https://github.com/aaadnan259/Claudial/actions/workflows/windows.yml"><img src="https://img.shields.io/github/actions/workflow/status/aaadnan259/Claudial/windows.yml?style=flat-square&label=Windows%20build" alt="Windows build"></a>
   <a href="https://github.com/aaadnan259/Claudial/actions/workflows/macos.yml"><img src="https://img.shields.io/github/actions/workflow/status/aaadnan259/Claudial/macos.yml?style=flat-square&label=macOS%20build" alt="macOS build"></a>
+  <a href="https://github.com/aaadnan259/Claudial/actions/workflows/linux.yml"><img src="https://img.shields.io/github/actions/workflow/status/aaadnan259/Claudial/linux.yml?style=flat-square&label=Linux%20build" alt="Linux build"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea44f?style=flat-square" alt="MIT License"></a>
 </p>
 
@@ -27,6 +29,7 @@
   <a href="#before-you-start">Before you start</a> &nbsp;·&nbsp;
   <a href="#install-on-windows">Windows</a> &nbsp;·&nbsp;
   <a href="#install-on-macos">macOS</a> &nbsp;·&nbsp;
+  <a href="#install-on-linux">Linux</a> &nbsp;·&nbsp;
   <a href="#using-claudial">Using it</a> &nbsp;·&nbsp;
   <a href="#settings">Settings</a> &nbsp;·&nbsp;
   <a href="#troubleshooting">Troubleshooting</a> &nbsp;·&nbsp;
@@ -39,16 +42,22 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/windows/card-rings.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/images/windows/card-rings-light.png">
-    <img src="docs/images/windows/card-rings.png" width="315" alt="Claudial details card on Windows: session and weekly rings, pace forecast, 5-hour timeline, and Claude Code activity">
+    <img src="docs/images/windows/card-rings.png" width="260" alt="Claudial details card on Windows: session and weekly rings, pace forecast, 5-hour timeline, and Claude Code activity">
   </picture>
   &nbsp;&nbsp;
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/macos/card-rings.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/images/macos/card-rings-light.png">
-    <img src="docs/images/macos/card-rings.png" width="315" alt="Claudial details card on macOS">
+    <img src="docs/images/macos/card-rings.png" width="260" alt="Claudial details card on macOS">
+  </picture>
+  &nbsp;&nbsp;
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/linux/card-rings.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/linux/card-rings-light.png">
+    <img src="docs/images/linux/card-rings.png" width="260" alt="Claudial details card on Linux">
   </picture>
   <br>
-  <sub>The details card on Windows 11 (left) and macOS (right). Click the pill or menu bar ring to open it. Demo numbers shown.</sub>
+  <sub>The details card on Windows 11 (left), macOS (middle), and Linux (right). Click the pill or top-bar ring to open it. Demo numbers shown.</sub>
 </p>
 
 <p align="center">
@@ -70,9 +79,9 @@ If you use **Claude Pro** or **Claude Max**, your plan has two usage limits: a r
 | **Pace forecast** | Tells you *"At this pace, limit in ~1h 30m"*, estimated from your last 30 minutes of use, alongside a 5-hour timeline. |
 | **Honest when out of date** | If you're offline or signed out, the numbers turn **grey with an amber dot** instead of pretending old numbers are live. |
 | **Local Claude Code activity** | Estimates tokens used today, over 7 days, tokens/min right now, and a 4-week hourly activity heatmap — read privately from this computer's Claude Code logs. |
-| **Helpful alerts** *(Windows)* | Optional desktop notifications at 75% and 90%, when a limit resets, and when you're on pace to hit 100%. |
+| **Helpful alerts** *(Windows & Linux)* | Optional desktop notifications at 75% and 90%, when a limit resets, and when you're on pace to hit 100%. |
 | **Light & Dark — app and icon** | Follows your system theme (or lock Light/Dark), including a choice between **Dark Glass** and **Warm Light** app icons. |
-| **Fast & lightweight** | Built natively — a single **~1.3 MB** program on Windows (Rust/Direct2D, under 20 MB of private memory and 0.5–2% of one CPU core while idle) and a zero-dependency **Swift/SwiftUI** app on macOS. |
+| **Fast & lightweight** | Built natively — a single **~1.3 MB** program on Windows (Rust/Direct2D), a zero-dependency **Swift/SwiftUI** app on macOS, and a single **~2.3 MB** Rust/GTK4 binary on Linux. |
 
 <p align="center">
   <img src="docs/images/windows/pill-states.png" width="540" alt="The Windows pill at 52% (teal), 80% (amber), and 93% (red)">
@@ -86,16 +95,16 @@ If you use **Claude Pro** or **Claude Max**, your plan has two usage limits: a r
   <sub>macOS menu bar ring across usage states, out-of-date indicator (amber dot), and first-run setup prompts.</sub>
 </p>
 
-### Windows & macOS at a glance
+### Windows, macOS & Linux at a glance
 
-| | Windows | macOS |
-|---|---|---|
-| **Where it lives** | Floating glass pill above the taskbar + system tray icon | Ring and percentage in the top menu bar |
-| **Requires** | Windows 11 | macOS 14 Sonoma or later (Intel & Apple Silicon) |
-| **Details card** | Rings or bars, pace forecast, 5-hour timeline, activity stats, heatmap, settings | Identical card in native macOS popover glass |
-| **Start at login** | Yes (*Start with Windows*, on by default) | Yes (*Launch at login*, turn on in Settings) |
-| **Alerts** | Yes (thresholds, pace, reset) | Not yet |
-| **Status** | The everyday app, in daily use | Native menu bar app (Intel & Apple Silicon) |
+| | Windows | macOS | Linux |
+|---|---|---|---|
+| **Where it lives** | Floating glass pill above the taskbar + system tray icon | Ring and percentage in the top menu bar | Ring and percentage in the top bar (StatusNotifierItem / AppIndicator) |
+| **Requires** | Windows 11 | macOS 14 Sonoma or later (Intel & Apple Silicon) | GTK 4 + Wayland or X11 (GNOME, KDE Plasma, XFCE, Sway/Waybar, etc.) |
+| **Details card** | Rings or bars, pace forecast, 5-hour timeline, activity stats, heatmap, settings | Identical card in native macOS popover glass | Identical card in native GTK4 + Cairo rounded glass |
+| **Start at login** | Yes (*Start with Windows*, on by default) | Yes (*Launch at login*, turn on in Settings) | Yes (*Start at login* via XDG autostart; enabled by `--install`) |
+| **Alerts** | Yes (thresholds, pace, reset) | Not yet | Yes (thresholds, pace, reset via desktop notifications) |
+| **Auth handling** | Reads & refreshes `.credentials.json` | Strictly read-only (Keychain → `.credentials.json`) | Strictly read-only (`.credentials.json`) |
 
 ---
 
@@ -110,6 +119,7 @@ Claudial has **no login screen of its own** and **never asks for your password**
 2. **Open a terminal** *(the plain window where you type commands instead of clicking)*:
    - **Windows:** Click **Start**, type **Terminal**, and open it (PowerShell or Command Prompt also work).
    - **macOS:** Open **Terminal** from *Applications → Utilities*, or press `⌘Space` and search for **Terminal**.
+   - **Linux:** Open your terminal app (or press `Ctrl+Alt+T` on Ubuntu/GNOME).
 3. Type `claude` and press **Enter**.
 4. If it asks you to sign in, type `/login` and press **Enter**. Your browser will open — sign in to your Claude account and approve access, then type `/exit` and close the terminal.
 
@@ -119,11 +129,13 @@ That's it! If Claudial is already running, your numbers appear automatically wit
 <summary>See what the first-run setup card looks like</summary>
 <br>
 <p align="center">
-  <img src="docs/images/windows/first-run-setup.png" width="260" alt="First-run setup screen on Windows">
+  <img src="docs/images/windows/first-run-setup.png" width="230" alt="First-run setup screen on Windows">
   &nbsp;&nbsp;
-  <img src="docs/images/macos/first-run-setup.png" width="260" alt="First-run setup screen on macOS">
+  <img src="docs/images/macos/first-run-setup.png" width="230" alt="First-run setup screen on macOS">
+  &nbsp;&nbsp;
+  <img src="docs/images/linux/first-run-setup.png" width="230" alt="First-run setup screen on Linux">
   <br>
-  <sub>Before signing in: Windows (left) and macOS (right).</sub>
+  <sub>Before signing in: Windows (left), macOS (middle), and Linux (right).</sub>
 </p>
 </details>
 
@@ -209,6 +221,59 @@ Click the menu bar ring → **⚙** → turn off **Launch at login** (if enabled
 
 ---
 
+## Install on Linux
+
+**Option A — Ubuntu / Debian (`.deb` package):**
+1. Download `Claudial-vX.Y.Z-linux-x64.deb` from the **[Releases page](https://github.com/aaadnan259/Claudial/releases)**.
+2. Install it:
+   ```bash
+   sudo apt install ./Claudial-vX.Y.Z-linux-x64.deb
+   ```
+3. Launch **Claudial** from your application menu (or run `claudial` in a terminal). A ring and percentage appear in your top bar — click it for the details card, and click **⚙** to toggle **Start at login** or **Weekly % in top bar**.
+
+**Option B — Any Linux distro (`.tar.gz` self-installer, no sudo needed):**
+1. Download `Claudial-vX.Y.Z-linux-x64.tar.gz` from **[Releases](https://github.com/aaadnan259/Claudial/releases)**, extract it, and run:
+   ```bash
+   ./claudial --install
+   ```
+   This installs `claudial` to `~/.local/bin/claudial`, adds **Claudial** to your app menu with Dark/Light icons, turns on **Start at login**, and launches it right away.
+
+> [!NOTE]
+> **Top-bar icon & drop-down popover on GNOME:** On GNOME (Ubuntu, Fedora, Debian, Arch — GNOME 45–50), `--install` and the `.deb` package include Claudial's native GNOME Shell companion extension (`claudial@aaadnan259.github.io`) so **single left-click** on the top-bar ring drops the details card straight down from the top bar (just like macOS) and **right-click** opens the quick menu. On KDE Plasma, XFCE, Cinnamon, and Sway/Waybar, Claudial uses `StatusNotifierItem` automatically with zero setup.
+
+<details>
+<summary><b>More Linux options:</b> verify SHA-256 checksum, CLI diagnostics, build from source, or uninstall</summary>
+
+#### Verify your download (optional)
+Put the matching `.sha256` file next to the `.deb` or `.tar.gz` and run:
+```bash
+sha256sum -c Claudial-vX.Y.Z-linux-x64.deb.sha256
+```
+
+#### Diagnose from a terminal (optional)
+Reports where your sign-in was found *(never prints your token)* and prints your live numbers:
+```bash
+claudial --diagnose
+```
+
+#### Build from source
+Requires [Rust](https://rustup.rs/) and GTK 4 development headers (`sudo apt install libgtk-4-dev` on Ubuntu/Debian, or `gtk4-devel` on Fedora):
+```bash
+git clone https://github.com/aaadnan259/Claudial.git
+cd Claudial/linux
+cargo build --release
+./target/release/claudial --install
+```
+
+#### Uninstall (Linux)
+- If installed with `--install`: run `claudial --uninstall`.
+- If installed via `.deb`: run `sudo apt remove claudial`.
+- To also erase settings and history, delete `~/.config/Claudial`.
+
+</details>
+
+---
+
 ## Using Claudial
 
 ### Everyday controls
@@ -228,16 +293,17 @@ Click the menu bar ring → **⚙** → turn off **Launch at login** (if enabled
 **Opening & closing the card**
 - **Windows:** Click the glass pill, its taskbar button, or the system tray icon. Click outside or press **Esc** to close.
 - **macOS:** Click the ring in the menu bar. Click outside, click the ring again, or press **Esc** to close.
+- **Linux:** Click the ring in the top bar — on GNOME it drops down directly below the ring (just like macOS); on other desktops it opens the floating card window. Click outside or press **Esc** to close.
 
 **Moving & quick menus**
 - **Drag the pill (Windows):** Move it anywhere on screen — even onto the taskbar. It remembers its spot.
-- **Right-click** the pill (Windows) or the card (macOS) for **Refresh now**, **Open data folder**, **Quit**, and (on Windows) pill style or position reset.
+- **Right-click** the pill (Windows), the card (macOS & Linux), or the top-bar icon (Linux) for **Refresh now**, **Open data folder**, **Quit**, and (on Windows) pill style or position reset.
 
 **Inside the details card**
 - **Rings / Bars button** (top right) switches the layout style.
 - **⚙** opens Settings.
 - **‹ ›** browses your activity heatmap back up to **4 weeks**; hover any square for its numbers.
-- **↻** *(or `⌘R` on macOS)* refreshes now.
+- **↻** *(or `⌘R` on macOS, `Ctrl+R` on Linux)* refreshes now.
 - **Smart auto-hide (Windows):** By default, the pill appears while you're using Claude and hides 5 minutes after you stop — alerts and the tray icon stay active. *(On very short Mac screens, the activity section folds away automatically so the card fits comfortably.)*
 
   </td>
@@ -258,15 +324,15 @@ Click the menu bar ring → **⚙** → turn off **Launch at login** (if enabled
 
 Click **⚙** in the card to customize Claudial:
 
-| Setting | Windows | macOS | Details |
-|---|:---:|:---:|---|
-| **Theme** | ✅ | ✅ | Auto (follow OS), Dark, or Light |
-| **App icon** | ✅ | ✅ | **Dark Glass** (default) or **Warm Light** — independent of app theme |
-| **Refresh interval** | ✅ | ✅ | Every 30 s to 5 min *(2 min default)* |
-| **Start / Launch at login** | ✅ | ✅ | On by default on Windows; opt-in on macOS |
-| **Pill style & visibility** | ✅ | — | Bars, ring, or text · Fade when idle · Show only while using Claude · Hide during fullscreen · Taskbar button with progress |
-| **Alerts** | ✅ | Not yet | Notify at 75% and 90%, on limit reset, and when on pace to hit 100% |
-| **Menu bar & model limits** | — | ✅ | Show weekly % next to session % in menu bar · Show per-model weekly limits |
+| Setting | Windows | macOS | Linux | Details |
+|---|:---:|:---:|:---:|---|
+| **Theme** | ✅ | ✅ | ✅ | Auto (follow OS), Dark, or Light |
+| **App icon** | ✅ | ✅ | ✅ | **Dark Glass** (default) or **Warm Light** — independent of app theme |
+| **Refresh interval** | ✅ | ✅ | ✅ | Every 30 s to 5 min *(2 min default)* |
+| **Start / Launch at login** | ✅ | ✅ | ✅ | On by default on Windows & Linux `--install`; opt-in on macOS |
+| **Pill style & visibility** | ✅ | — | — | Bars, ring, or text · Fade when idle · Show only while using Claude · Hide during fullscreen · Taskbar button with progress |
+| **Alerts** | ✅ | Not yet | ✅ | Notify at 75% and 90%, on limit reset, and when on pace to hit 100% |
+| **Top bar & model limits** | — | ✅ | ✅ | Show weekly % next to session % in top bar · Show per-model weekly limits |
 
 <details>
 <summary><b>Settings screenshots & where files are saved</b></summary>
@@ -275,21 +341,27 @@ Click **⚙** in the card to customize Claudial:
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/windows/card-settings.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/images/windows/card-settings-light.png">
-    <img src="docs/images/windows/card-settings.png" width="280" alt="Settings on Windows">
+    <img src="docs/images/windows/card-settings.png" width="235" alt="Settings on Windows">
   </picture>
   &nbsp;&nbsp;
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/macos/card-settings.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/images/macos/card-settings-light.png">
-    <img src="docs/images/macos/card-settings.png" width="280" alt="Settings on macOS">
+    <img src="docs/images/macos/card-settings.png" width="235" alt="Settings on macOS">
+  </picture>
+  &nbsp;&nbsp;
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/linux/card-settings.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/linux/card-settings-light.png">
+    <img src="docs/images/linux/card-settings.png" width="235" alt="Settings on Linux">
   </picture>
 </p>
 
-| File | Windows (`%APPDATA%\Claudial`) | macOS (`~/Library/Application Support/Claudial`) |
-|---|---|---|
-| **Settings** | `config.json` | `config.json` |
-| **Forecast history** | `history.jsonl` | `history.jsonl` |
-| **Diagnostic log** | `widget.log` | `widget.log` |
+| File | Windows (`%APPDATA%\Claudial`) | macOS (`~/Library/Application Support/Claudial`) | Linux (`~/.config/Claudial`) |
+|---|---|---|---|
+| **Settings** | `config.json` | `config.json` | `config.json` |
+| **Forecast history** | `history.jsonl` | `history.jsonl` | `history.jsonl` |
+| **Diagnostic log** | `widget.log` | `widget.log` | `widget.log` |
 
 </details>
 
@@ -302,6 +374,7 @@ Click **⚙** in the card to customize Claudial:
 
 - **Windows:** By default, the pill only shows while you're actively using Claude. Open it from the Start Menu or click the system tray icon to open the card. If it still doesn't appear, inspect `%APPDATA%\Claudial\widget.log`.
 - **macOS:** Look for a small ring in the menu bar. On notched MacBooks with a crowded menu bar, it may sit behind the notch — try closing a few menu bar items or using a menu bar manager.
+- **Linux:** Look for the ring and percentage in your top bar. Launching `claudial` again while it's running immediately pops the card open. On vanilla GNOME without Ubuntu AppIndicators, install the *AppIndicator and KStatusNotifierItem Support* extension, or run `claudial --window` to inspect the card directly. Logs live in `~/.config/Claudial/widget.log`.
 
 </details>
 
@@ -348,8 +421,8 @@ Both builds are currently unsigned / unnotarized, triggering Gatekeeper (macOS) 
 ## Privacy and security
 
 - **Only talks to Anthropic over HTTPS**, using your existing Claude Code sign-in:
-  - `api.anthropic.com` — fetches your usage numbers (both platforms).
-  - `console.anthropic.com` (and `platform.claude.com` as fallback) — **Windows only**, to refresh an expired OAuth sign-in the same way Claude Code does. The macOS app never modifies or renews your token.
+  - `api.anthropic.com` — fetches your usage numbers (Windows, macOS, and Linux).
+  - `console.anthropic.com` (and `platform.claude.com` as fallback) — **Windows only**, to refresh an expired OAuth sign-in the same way Claude Code does. The macOS and Linux apps are strictly read-only and never modify or renew your token.
 - **No analytics, no tracking, no third-party servers.** Neither app follows HTTP redirects, so credentials can never be forwarded elsewhere.
 - **Your token** is never written to logs, shown on screen, or passed on a command line.
 - **Your password** is never asked for.
@@ -406,6 +479,17 @@ swift run ClaudeUsageWidget --demo   # the SwiftPM product keeps its old name
 bash scripts/build_app.sh 0.1.0 && bash scripts/make_dmg.sh 0.1.0
 ```
 
+**Linux app (`linux/`, requires Rust + `libgtk-4-dev`)**
+```bash
+cd linux
+cargo test
+cargo build --release
+./target/release/claudial --demo --window
+./target/release/claudial --snapshot /tmp/claudial-snaps
+python3 scripts/mock_network_test.py target/release/claudial
+bash scripts/make_tarball.sh 1.1.0 x64 && bash scripts/make_deb.sh 1.1.0 x64
+```
+
 **Icons (`assets/` & `macos/scripts/`)**
 ```powershell
 python assets\make_icon.py      # generates app-dark.ico, app-light.ico, and docs PNGs (requires Pillow)
@@ -417,9 +501,9 @@ swift macos/scripts/make_icon.swift dark build/AppIcon-Dark.iconset   # on a Mac
 <details>
 <summary><b>Cross-platform parity, CI & release pipeline</b></summary>
 
-- **Parity fixtures:** `shared/fixtures/parity_cases.json` defines rounding, time formatting, staleness rules, and forecast wording checked by both `cargo test` and `swift test` so Windows and macOS never drift apart. Change shared rules there first.
-- **CI workflows:** `.github/workflows/windows.yml` runs `cargo test` + release build; `.github/workflows/macos.yml` runs `swift test`, verifies universal `arm64` + `x86_64` binaries and macOS 14 minimum, and builds an ad-hoc signed DMG.
-- **Releases:** Pushing a `v*` tag (it must match `rust/Cargo.toml`'s version) uploads both artifacts to a **draft** GitHub Release (nothing goes public until manually published). No Apple Developer secrets are required.
+- **Parity fixtures:** `shared/fixtures/parity_cases.json` defines rounding, time formatting, staleness rules, and forecast wording checked by `rust/`, `macos/`, and `linux/` tests so all three platforms never drift apart. Change shared rules there first.
+- **CI workflows:** `.github/workflows/windows.yml` runs `cargo test` + release build; `.github/workflows/macos.yml` runs `swift test`, verifies universal `arm64` + `x86_64` binaries and macOS 14 minimum, and builds an ad-hoc signed DMG; `.github/workflows/linux.yml` runs `cargo test`, `mock_network_test.py`, and builds `.tar.gz` and `.deb` packages.
+- **Releases:** Pushing a `v*` tag (matching `rust/Cargo.toml` and `linux/Cargo.toml`) uploads all platform artifacts and `.sha256` checksums to a **draft** GitHub Release (nothing goes public until manually published). No Apple Developer secrets are required.
 
 </details>
 
@@ -439,10 +523,13 @@ macos/                      macOS menu bar app (native Swift / SwiftUI)
   Sources/UsageCore/          shared logic mirroring rust/src/model.rs and data/
   Sources/ClaudeUsageWidget/  the app: menu bar, details card, settings, Keychain sign-in
   scripts/                    .app bundler, DMG builder, and dual-theme icon generator
+linux/                      Linux top-bar & card app (native Rust / GTK4 / Cairo / zbus)
+  src/                        core model/data/alerts, D-Bus tray/notifications/portal, GTK4/Cairo card
+  scripts/                    .tar.gz & .deb packagers and end-to-end mock-network tests
 shared/fixtures/            cross-platform parity test fixtures
 assets/                     Dark Glass & Warm Light icons + generator script
 docs/                       architecture and screenshots
-.github/workflows/          CI for Windows and macOS
+.github/workflows/          CI for Windows, macOS, and Linux
 ```
 
 Further reading: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

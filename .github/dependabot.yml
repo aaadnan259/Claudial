@@ -21,3 +21,13 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: "Rust"
+
+  - package-ecosystem: "cargo"
+    directory: "/linux"
+    schedule:
+      interval: "monthly"
+    groups:
+      linux-crates:
+        patterns: ["*"]
+    commit-message:
+      prefix: "Linux"
