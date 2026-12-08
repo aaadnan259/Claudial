@@ -38,11 +38,8 @@
 
 <br>
 
-<p align="center">
-  <a href="docs/media/claudial-launch.mp4"><img src="docs/media/claudial-launch.jpg" width="720" alt="Claudial launch video (27 seconds)"></a>
-  <br>
-  <sub>▶ <a href="docs/media/claudial-launch.mp4">Watch the 27-second launch video</a></sub>
-</p>
+https://github.com/user-attachments/assets/57eb91d3-926c-4df7-82e0-8ab99948a90d
+
 <br>
 
 <p align="center">
