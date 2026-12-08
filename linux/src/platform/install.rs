@@ -81,6 +81,14 @@ fn install_gnome_extension(test_mode: bool) -> bool {
     true
 }
 
+/// True when GNOME is set to ignore all user-installed extensions, which keeps ours off.
+fn user_extensions_disabled() -> bool {
+    Command::new("gsettings")
+        .args(["get", "org.gnome.shell", "disable-user-extensions"])
+        .output()
+        .is_ok_and(|o| o.status.success() && String::from_utf8_lossy(&o.stdout).trim() == "true")
+}
+
 pub fn bin_dir() -> PathBuf {
     if let Some(d) = std::env::var_os("CUW_INSTALL_BIN_DIR").filter(|v| !v.is_empty()) {
         return PathBuf::from(d);
@@ -284,6 +292,10 @@ pub fn install() -> i32 {
         println!("Claudial is now running in your top bar.");
         if needs_relogin {
             println!("Note: log out and back in once for GNOME Shell to activate the native top-bar drop-down popover.");
+        }
+        if is_gnome_session() && user_extensions_disabled() {
+            println!("Note: GNOME has user extensions switched off, so the card will open in a window.");
+            println!("      Turn them on with: gsettings set org.gnome.shell disable-user-extensions false");
         }
     }
     0

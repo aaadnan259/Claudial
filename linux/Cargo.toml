@@ -1,6 +1,6 @@
 [package]
 name = "claudial"
-version = "1.1.0"
+version = "1.2.0"
 edition = "2024"
 description = "Native Linux top-bar indicator and details card for Claude plan limits"
 
