@@ -156,6 +156,7 @@ fn write_desktop_entry(exec_path: &str, icon_theme: &str) -> std::io::Result<()>
         fs::create_dir_all(parent)?;
     }
     let icon = icon_name_for(icon_theme);
+    let exec = autostart::desktop_exec(exec_path);
     let body = format!(
         "[Desktop Entry]\n\
          Version=1.0\n\
@@ -163,7 +164,7 @@ fn write_desktop_entry(exec_path: &str, icon_theme: &str) -> std::io::Result<()>
          Name=Claudial\n\
          GenericName=Claude Usage Monitor\n\
          Comment=Your Claude plan limits, always in view\n\
-         Exec={exec_path}\n\
+         Exec={exec}\n\
          Icon={icon}\n\
          Terminal=false\n\
          Categories=Utility;Monitor;\n\

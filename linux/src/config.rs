@@ -148,8 +148,11 @@ pub fn save_json(path: &Path, v: &Value) -> std::io::Result<()> {
         let _ = fs::create_dir_all(parent);
     }
     let tmp = path.with_extension("json.tmp");
-    fs::write(&tmp, serde_json::to_string_pretty(v).unwrap_or_default())?;
-    fs::rename(&tmp, path)
+    let r = fs::write(&tmp, serde_json::to_string_pretty(v).unwrap_or_default()).and_then(|_| fs::rename(&tmp, path));
+    if r.is_err() {
+        let _ = fs::remove_file(&tmp); // don't leave a half-saved copy behind
+    }
+    r
 }
 
 fn same_kind(a: &Value, b: &Value) -> bool {

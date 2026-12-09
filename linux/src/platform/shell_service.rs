@@ -59,11 +59,7 @@ pub struct ShellEngine {
 }
 
 fn default_frame_path() -> PathBuf {
-    if let Some(rt) = std::env::var_os("XDG_RUNTIME_DIR").filter(|v| !v.is_empty()) {
-        return PathBuf::from(rt).join(format!("claudial-card-{}.bgra", std::process::id()));
-    }
-    let uid = unsafe { libc::geteuid() };
-    PathBuf::from(format!("/tmp/claudial-{uid}-{}-card.bgra", std::process::id()))
+    crate::platform::runtime_dir().join(format!("claudial-card-{}.bgra", std::process::id()))
 }
 
 impl ShellEngine {

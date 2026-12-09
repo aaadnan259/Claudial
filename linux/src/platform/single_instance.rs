@@ -14,11 +14,7 @@ pub fn socket_path() -> PathBuf {
     if std::env::var_os("CUW_DATA_DIR").is_some_and(|v| !v.is_empty()) {
         return data_dir().join("claudial.sock");
     }
-    if let Some(rt) = std::env::var_os("XDG_RUNTIME_DIR").filter(|v| !v.is_empty()) {
-        return PathBuf::from(rt).join("claudial.sock");
-    }
-    let uid = unsafe { libc::geteuid() };
-    PathBuf::from(format!("/tmp/claudial-{uid}.sock"))
+    crate::platform::runtime_dir().join("claudial.sock")
 }
 
 /// Sends a one-line command (`"show"`, `"toggle"`, `"refresh"`, `"quit"`) to a running
