@@ -246,6 +246,7 @@ impl PillView {
         let (title, sub) = match m.status.as_str() {
             "loading" => ("Claudial", "Loading…".to_string()),
             "setup" => ("Set up Claude Code", "Then claude → /login".to_string()),
+            "signin" if m.error == crate::data::fetch::SIGNIN_ENDED => ("Sign-in ended", "Run claude → /login".to_string()),
             "signin" => ("Sign in to see limits", "Run claude → /login".to_string()),
             "expired" => ("Sign-in expired", "Run claude → /login".to_string()),
             "error" => ("Claudial", if m.error.is_empty() { "Can't reach Anthropic".to_string() } else { m.error.clone() }),

@@ -76,6 +76,11 @@ pub struct CardView {
 fn empty_text(status: &str, error: &str) -> (&'static str, String) {
     const DESKTOP: &str = "Signing in to the Claude desktop app isn't enough: the widget uses Claude Code's sign-in.";
     match status {
+        "signin" if error == crate::data::fetch::SIGNIN_ENDED => ("Your Claude Code sign-in ended",
+            "Claude Code signed you out (its sign-ins end after a while). The widget is fine.\n\
+             1. Open a terminal and run claude.\n\
+             2. Type /login and finish in your browser.\n\
+             3. Your limits appear here within seconds, no restart needed.".into()),
         "setup" => ("Set up Claude Code first", format!(
             "The widget reads your limits through Claude Code, Anthropic's command-line tool.\n\
              1. Install Claude Code (see Setup guide).\n\
@@ -681,6 +686,9 @@ mod tests {
         assert_eq!(empty_text("signin", "").0, "Sign in to Claude Code");
         assert!(empty_text("signin", "").1.contains("/login"));
         assert_eq!(empty_text("expired", "Sign-in expired").0, "Your sign-in expired");
+        let ended = empty_text("signin", crate::data::fetch::SIGNIN_ENDED);
+        assert_eq!(ended.0, "Your Claude Code sign-in ended");
+        assert!(ended.1.contains("/login"));
         assert_eq!(empty_text("error", "Offline"), ("Can't reach Anthropic", "Offline".to_string()));
         for s in ["setup", "signin", "expired"] {
             let b: Vec<&Hit> = empty_buttons(s).iter().map(|(_, h)| h).collect();

@@ -288,6 +288,7 @@ fn no_data_reason(status: &str, error: &str) -> String {
     match status {
         "loading" => "connecting…".into(),
         "setup" => "Claude Code isn't set up: install it, run `claude`, then /login".into(),
+        "signin" if error == crate::data::fetch::SIGNIN_ENDED => "Claude Code's sign-in ended: run `claude`, then /login".into(),
         "signin" => "not signed in: run `claude`, then /login".into(),
         "expired" => "sign-in expired: run `claude`, then /login".into(),
         _ if !error.is_empty() => error.to_string(),

@@ -134,6 +134,9 @@ pub fn tooltip(m: &Model) -> (String, String) {
         FreshState::Fresh => lines.push(m.fresh.label.clone()),
         FreshState::None => match m.status.as_str() {
             "setup" => lines.push("Set up Claude Code (claude → /login)".into()),
+            "signin" if m.error == crate::data::fetch::SIGNIN_ENDED => {
+                lines.push("Claude Code's sign-in ended (claude → /login)".into())
+            }
             "signin" => lines.push("Sign in to Claude Code (claude → /login)".into()),
             "expired" => lines.push("Sign-in expired · run claude".into()),
             "loading" => lines.push("Loading…".into()),

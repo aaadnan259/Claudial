@@ -102,6 +102,26 @@ pub fn offline_retry(fails: u32) -> f64 {
 }
 pub const CLIENT_ID: &str = "9d1c250a-e61b-44d9-88ed-5944d1962f5e"; // Claude Code's public OAuth client id
 pub const USER_AGENT: &str = "claude-usage-widget/3.0";
+/// The `error` shown with status "signin" when Claude Code ended its own sign-in (it blanks
+/// the tokens and writes `loginEnded`, e.g. after the sign-in's time limit): the fix is
+/// `/login`, not waiting for a renewal.
+pub const SIGNIN_ENDED: &str = "Sign-in ended";
+
+/// A non-empty string value: Claude Code blanks the tokens (rather than removing them)
+/// when its sign-in ends, and an empty token must not count as a sign-in.
+fn non_empty<'a>(o: &'a serde_json::Map<String, Value>, k: &str) -> Option<&'a str> {
+    o.get(k).and_then(Value::as_str).filter(|s| !s.is_empty())
+}
+
+/// True if Claude Code marked its sign-in as ended (`loginEnded`, e.g. "time_limit").
+pub fn login_ended(o: &serde_json::Map<String, Value>) -> bool {
+    match o.get("loginEnded") {
+        Some(Value::String(s)) => !s.is_empty(),
+        Some(Value::Bool(b)) => *b,
+        Some(Value::Null) | None => false,
+        Some(_) => true,
+    }
+}
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 #[derive(Debug)]
@@ -457,11 +477,19 @@ impl LimitsFetcher {
             self.history.add(t, &w);
             return;
         }
-        let Some(mut oauth) = Self::read_oauth().filter(|o| o.get("accessToken").and_then(Value::as_str).is_some()) else {
+        let file = Self::read_oauth();
+        let Some(mut oauth) = file.clone().filter(|o| non_empty(o, "accessToken").is_some()) else {
             // No Claude Code folder at all = Claude Code was never set up on this PC, which
             // needs different help from "installed but not signed in".
             let setup = std::env::var_os("CUW_CREDS_PATH").is_none() && !claude_dir().is_dir();
-            self.set_status(if setup { "setup" } else { "signin" }, "");
+            // A sign-in Claude Code ended itself: say so. Nothing is sent (the tokens are blank).
+            let ended = !setup && file.as_ref().is_some_and(login_ended);
+            let (st, err) = if setup { ("setup", "") } else if ended { ("signin", SIGNIN_ENDED) } else { ("signin", "") };
+            let changed = { let s = self.state.lock().unwrap(); s.status != st || s.error != err };
+            if ended && changed {
+                logf!("Claude Code's sign-in ended; waiting for /login (nothing is sent until then)");
+            }
+            self.set_status(st, err);
             return;
         };
         // Don't send a sign-in Anthropic already rejected (nor try renewing it again).
@@ -485,7 +513,7 @@ impl LimitsFetcher {
             c.next().map(|f| f.to_uppercase().chain(c.flat_map(char::to_lowercase)).collect::<String>()).unwrap_or_default()
         });
         let result: Result<BTreeMap<String, Window>, FetchError> = (|| {
-            let has_refresh = oauth.get("refreshToken").and_then(Value::as_str).is_some();
+            let has_refresh = non_empty(&oauth, "refreshToken").is_some();
             if let Some(exp) = oauth.get("expiresAt").and_then(Value::as_f64)
                 && exp / 1000.0 < now() && has_refresh {
                     oauth = self.refresh_token(&oauth)?;
@@ -756,9 +784,34 @@ mod tests {
         old.insert("accessToken".into(), json!("at-old"));
         old.insert("refreshToken".into(), json!("rt-old"));
         let got = f.refresh_token(&old).ok().unwrap(); // no network: returns the file's token
+        assert_eq!(got.get("accessToken").and_then(Value::as_str), Some("at-cli"));
+
+        // (Same test: CUW_CREDS_PATH is process-wide.) Claude Code ended its sign-in: blank
+        // tokens + loginEnded. That's "sign-in ended", and nothing is sent (no network here).
+        let live = LimitsFetcher::new(Arc::new(Store::for_tests()), Arc::new(History::new(vec![], false)), false);
+        std::fs::write(&p, r#"{"claudeAiOauth":{"accessToken":"","refreshToken":"","expiresAt":0,"loginEnded":"time_limit"}}"#).unwrap();
+        live.poll_once();
+        let s = live.state.lock().unwrap().clone();
+        assert_eq!((s.status.as_str(), s.error.as_str()), ("signin", SIGNIN_ENDED));
+        assert_eq!(live.next_wait(), SIGNIN_RECHECK, "a fresh /login shows up within seconds");
+        // Blank tokens without the marker: plain "not signed in", still nothing sent.
+        std::fs::write(&p, r#"{"claudeAiOauth":{"accessToken":"","refreshToken":""}}"#).unwrap();
+        live.poll_once();
+        let s = live.state.lock().unwrap().clone();
+        assert_eq!((s.status.as_str(), s.error.as_str()), ("signin", ""));
         unsafe { std::env::remove_var("CUW_CREDS_PATH") };
         let _ = std::fs::remove_file(&p);
-        assert_eq!(got.get("accessToken").and_then(Value::as_str), Some("at-cli"));
+    }
+
+    #[test]
+    fn login_ended_marker() {
+        let o = |v: Value| match json!({"accessToken": "", "loginEnded": v}) { Value::Object(m) => m, _ => unreachable!() };
+        assert!(login_ended(&o(json!("time_limit"))));
+        assert!(login_ended(&o(json!(true))));
+        assert!(!login_ended(&o(json!(""))));
+        assert!(!login_ended(&o(json!(false))));
+        assert!(!login_ended(&o(Value::Null)));
+        assert!(!login_ended(&serde_json::Map::new()));
     }
 
     #[test]
