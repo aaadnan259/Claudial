@@ -23,6 +23,20 @@ const SIGNIN_RECHECK: f64 = 10.0;
 /// How long a rejected sign-in is held (not sent again) before one retry.
 const HOLD_SECS: f64 = 1800.0;
 pub const USER_AGENT: &str = "claude-usage-widget/3.0";
+/// The `error` shown with status "signin" when Claude Code ended its own sign-in (it blanks
+/// the tokens and writes `loginEnded`, e.g. after the sign-in's time limit): the fix is
+/// `/login`, not waiting for a renewal.
+pub const SIGNIN_ENDED: &str = "Sign-in ended";
+
+/// True if a credentials file's `claudeAiOauth` carries Claude Code's `loginEnded` marker.
+pub fn login_ended(creds: &Value) -> bool {
+    match creds.get("claudeAiOauth").and_then(|o| o.get("loginEnded")) {
+        Some(Value::String(s)) => !s.is_empty(),
+        Some(Value::Bool(b)) => *b,
+        Some(Value::Null) | None => false,
+        Some(_) => true,
+    }
+}
 
 /// Identifies a sign-in by its tokens, so a held one is recognised and a replaced one
 /// isn't. A hash kept in memory only; the tokens themselves aren't stored.
@@ -478,18 +492,26 @@ impl LimitsFetcher {
         let Some(mut creds) = read_credentials() else {
             let setup = std::env::var_os("CUW_CREDS_PATH").is_none() && !claude_dir().is_dir();
             let st = if setup { "setup" } else { "signin" };
-            let prev = self.state.lock().unwrap().status.clone();
-            if prev != st {
+            // A sign-in Claude Code ended itself (blank tokens + loginEnded): say so.
+            let ended = !setup && load_json(&creds_path()).is_some_and(|v| login_ended(&v));
+            let err = if ended { SIGNIN_ENDED } else { "" };
+            let changed = {
+                let s = self.state.lock().unwrap();
+                s.status != st || s.error != err
+            };
+            if changed {
                 logf!(
                     "sign-in: {}",
                     if setup {
                         "none found, and no Claude Code folder"
+                    } else if ended {
+                        "Claude Code's sign-in ended; waiting for /login"
                     } else {
                         "none found"
                     }
                 );
             }
-            self.set_status(st, "");
+            self.set_status(st, err);
             return;
         };
 
@@ -738,6 +760,17 @@ mod tests {
         *f.held.lock().unwrap() = Some((1, now() + HOLD_SECS));
         f.refresh_by_user();
         assert!(f.held.lock().unwrap().is_none());
+    }
+
+    #[test]
+    fn login_ended_marker() {
+        let c = |v: Value| json!({"claudeAiOauth": {"accessToken": "", "refreshToken": "", "loginEnded": v}});
+        assert!(login_ended(&c(json!("time_limit"))));
+        assert!(login_ended(&c(json!(true))));
+        assert!(!login_ended(&c(json!(""))));
+        assert!(!login_ended(&c(json!(false))));
+        assert!(!login_ended(&c(Value::Null)));
+        assert!(!login_ended(&json!({"claudeAiOauth": {"accessToken": ""}})));
     }
 
     #[test]

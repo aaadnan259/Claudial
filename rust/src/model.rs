@@ -144,6 +144,7 @@ pub fn freshness(status: &str, error: &str, updated: Option<f64>, has_rows: bool
     }
     let mut reason = match status {
         "expired" => "Sign-in expired".to_string(),
+        "signin" if error == crate::data::fetch::SIGNIN_ENDED => error.to_string(),
         "signin" => "Not signed in".to_string(),
         "setup" => "Claude Code not set up".to_string(),
         _ if !error.is_empty() => error.to_string(),

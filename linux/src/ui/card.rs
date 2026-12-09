@@ -79,6 +79,14 @@ pub fn empty_text(status: &str, error: &str) -> (&'static str, String) {
                  3. Your limits appear here within seconds.\n{DESKTOP}"
             ),
         ),
+        "signin" if error == crate::data::fetch::SIGNIN_ENDED => (
+            "Your Claude Code sign-in ended",
+            "Claude Code signed you out (its sign-ins end after a while). The widget is fine.\n\
+             1. Open a terminal and run claude.\n\
+             2. Type /login and finish in your browser.\n\
+             3. Your limits appear here within seconds, no restart needed."
+                .into(),
+        ),
         "signin" => (
             "Sign in to Claude Code",
             format!(
@@ -759,6 +767,9 @@ mod tests {
         assert!(empty_text("setup", "").1.contains("Install Claude Code"));
         assert_eq!(empty_text("signin", "").0, "Sign in to Claude Code");
         assert!(empty_text("signin", "").1.contains("/login"));
+        let ended = empty_text("signin", crate::data::fetch::SIGNIN_ENDED);
+        assert_eq!(ended.0, "Your Claude Code sign-in ended");
+        assert!(ended.1.contains("/login"));
         assert_eq!(empty_text("expired", "Sign-in expired").0, "Your sign-in expired");
         assert_eq!(empty_text("error", "Offline"), ("Can't reach Anthropic", "Offline".to_string()));
         for s in ["setup", "signin", "expired"] {
