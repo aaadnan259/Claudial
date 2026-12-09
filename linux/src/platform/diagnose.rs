@@ -2,8 +2,8 @@
 //! Mirrors macos/Sources/ClaudeUsageWidget/Platform/Diagnostics.swift.
 //! Never prints a token. Sends at most one request to the usage endpoint.
 
-use crate::config::{VERSION, claude_dir, creds_path, data_dir};
-use crate::data::fetch::{FetchError, http_json, http_status, parse_usage, read_credentials, usage_url};
+use crate::config::{VERSION, claude_dir, creds_path, data_dir, load_json};
+use crate::data::fetch::{FetchError, http_json, http_status, login_ended, parse_usage, read_credentials, usage_url};
 use crate::data::{now, ts};
 use crate::model::{fmt_day_time, fmt_dur};
 use crate::platform::autostart;
@@ -21,7 +21,11 @@ pub fn run() -> i32 {
     let cp = creds_path();
     println!("   Reading {}", cp.display());
     let Some(c) = read_credentials() else {
-        println!("   Not found. No usable access token in {}.", cp.display());
+        if load_json(&cp).is_some_and(|v| login_ended(&v)) {
+            println!("   Sign-in ended. Claude Code signed you out (its sign-ins end after a while).");
+        } else {
+            println!("   Not found. No usable access token in {}.", cp.display());
+        }
         println!("   Fix: run `claude` in a terminal and sign in with /login, then try again.");
         return 2;
     };
