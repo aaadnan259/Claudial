@@ -179,8 +179,13 @@ pub fn load_json(path: &PathBuf) -> Option<Value> {
 
 pub fn save_json(path: &PathBuf, v: &Value) -> std::io::Result<()> {
     let tmp = path.with_extension("json.tmp");
-    fs::write(&tmp, serde_json::to_string_pretty(v).unwrap_or_default())?;
-    fs::rename(&tmp, path)
+    // On failure, don't leave the temp file behind: for the credentials file it would hold
+    // a live sign-in.
+    let r = fs::write(&tmp, serde_json::to_string_pretty(v).unwrap_or_default()).and_then(|_| fs::rename(&tmp, path));
+    if r.is_err() {
+        let _ = fs::remove_file(&tmp);
+    }
+    r
 }
 
 fn same_kind(a: &Value, b: &Value) -> bool {
@@ -192,6 +197,28 @@ fn same_kind(a: &Value, b: &Value) -> bool {
 
 pub fn icon_theme_of(v: &str) -> &'static str {
     if v == "light" { "light" } else { "dark" }
+}
+
+#[cfg(test)]
+mod save_json_tests {
+    use super::*;
+
+    #[test]
+    fn a_failed_save_leaves_no_temp_file() {
+        let dir = std::env::temp_dir().join(format!("cuw-save-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        // The target is a folder, so the final rename fails after the temp file is written.
+        let target = dir.join("creds.json");
+        fs::create_dir_all(&target).unwrap();
+        assert!(save_json(&target, &json!({"secret": "x"})).is_err());
+        assert!(!dir.join("creds.json.tmp").exists(), "the temp copy must be removed");
+        // A normal save still works and leaves only the file.
+        let ok = dir.join("ok.json");
+        save_json(&ok, &json!({"a": 1})).unwrap();
+        assert_eq!(load_json(&ok), Some(json!({"a": 1})));
+        assert!(!dir.join("ok.json.tmp").exists());
+        let _ = fs::remove_dir_all(&dir);
+    }
 }
 
 #[cfg(test)]
