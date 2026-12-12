@@ -39,8 +39,21 @@ public enum CompactCard {
 
     /// `override` is the CUW_SCREEN_HEIGHT test switch: it stands in for the screen's height.
     public static func isCompact(screenHeight: Double?, override: String?) -> Bool {
-        if let override, let h = Double(override), h > 0 { return h < minHeight }
-        guard let screenHeight else { return false }
-        return screenHeight < minHeight
+        guard let h = height(screenHeight, override) else { return false }
+        return h < minHeight
+    }
+
+    /// The most the Settings rows may take on a small screen, so the buttons under them stay
+    /// in reach; nil when there's room for everything. `settingsChrome` is the rest of the card.
+    public static func settingsRowsHeight(screenHeight: Double?, override: String?) -> Double? {
+        guard let h = height(screenHeight, override), h < minHeight else { return nil }
+        return max(h - settingsChrome, 160)
+    }
+
+    static let settingsChrome: Double = 175
+
+    private static func height(_ screenHeight: Double?, _ override: String?) -> Double? {
+        if let override, let h = Double(override), h > 0 { return h }
+        return screenHeight
     }
 }

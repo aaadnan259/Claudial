@@ -3,25 +3,28 @@ import SwiftUI
 import UsageCore
 
 /// Settings, replacing the card body as on Windows. Only settings that work on the Mac
-/// are listed; alerts join when they're built.
+/// are listed.
 struct SettingsPanel: View {
     @ObservedObject var store: UsageStore
     let t: CardTheme
+    /// On a small screen the rows scroll within this height; nil shows them all.
+    let maxRowsHeight: CGFloat?
     let done: () -> Void
+    @State private var rowsHeight: CGFloat = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            row("Theme") {
-                segments(\.theme, [(.auto, "Auto"), (.dark, "Dark"), (.light, "Light")])
-            }
-            row("App icon") {
-                segments(\.iconTheme, [(.dark, "Dark"), (.light, "Light")])
-            }
-            launchAtLogin
-            row("Weekly % in the menu bar") { toggle(\.menuBarShowsWeekly, "Weekly % in the menu bar") }
-            row("Per-model weekly limits", "When your plan has them") { toggle(\.showModelLimits, "Per-model weekly limits") }
-            row("Refresh limits every") {
-                segments(\.limitsRefreshSeconds, AppSettings.refreshChoices.map { ($0, $0 < 60 ? "\($0)s" : "\($0 / 60)m") })
+            if let maxRowsHeight {
+                ScrollView(.vertical) {
+                    rows.background(GeometryReader { g in
+                        Color.clear
+                            .onAppear { rowsHeight = g.size.height }
+                            .onChange(of: g.size.height) { _, h in rowsHeight = h }
+                    })
+                }
+                .frame(height: rowsHeight > 0 ? min(rowsHeight, maxRowsHeight) : maxRowsHeight)
+            } else {
+                rows
             }
             if !store.plainDemo {
                 Text("Sign-in: \(signInText) · version \(AppInfo.version)\(store.demo ? " (demo)" : "")")
@@ -35,7 +38,57 @@ struct SettingsPanel: View {
             .padding(.top, 14)
         }
         .frame(width: Card.cw, alignment: .leading)
-        .onAppear { store.refreshLoginItem() }
+        .onAppear {
+            store.refreshLoginItem()
+            store.refreshNotifications()
+        }
+    }
+
+    private var rows: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            row("Theme") {
+                segments(\.theme, [(.auto, "Auto"), (.dark, "Dark"), (.light, "Light")])
+            }
+            row("App icon") {
+                segments(\.iconTheme, [(.dark, "Dark"), (.light, "Light")])
+            }
+            launchAtLogin
+            alerts
+            row("Weekly % in the menu bar") { toggle(\.menuBarShowsWeekly, "Weekly % in the menu bar") }
+            row("Per-model weekly limits", "When your plan has them") { toggle(\.showModelLimits, "Per-model weekly limits") }
+            row("Refresh limits every") {
+                segments(\.limitsRefreshSeconds, AppSettings.refreshChoices.map { ($0, $0 < 60 ? "\($0)s" : "\($0 / 60)m") })
+            }
+        }
+    }
+
+    /// The same three switches as on Windows. Until macOS allows notifications they're
+    /// dimmed, under a row that says what to do; the saved choices stay as they are.
+    @ViewBuilder private var alerts: some View {
+        let permission = NotificationRow(store.notifications, blocker: LoginItem.blocker)
+        if let permission {
+            let waiting = store.requestingNotifications
+            row("Notifications", waiting ? "Check the macOS prompt at the top right" : permission.note) {
+                if let title = permission.button {
+                    PermissionButton(t: t, title: title, disabled: waiting) { store.allowNotifications() }
+                        .accessibilityLabel("\(title) notifications")
+                }
+            }
+        }
+        Group {
+            row("Alerts at 75% and 90%", "Session and weekly limits") {
+                let on = !store.settings.alertThresholds.isEmpty
+                switchControl(on: on, label: "Alerts at 75% and 90%") {
+                    store.update { $0.alertThresholds = on ? [] : AppSettings().alertThresholds }
+                }
+            }
+            row("Alert when a limit resets") { toggle(\.alertOnReset, "Alert when a limit resets") }
+            row("Alert when on pace to hit the limit", "Within the next 30 minutes") {
+                toggle(\.alertOnForecast, "Alert when on pace to hit the limit")
+            }
+        }
+        .disabled(permission != nil)
+        .opacity(permission == nil ? 1 : 0.4)
     }
 
     private var launchAtLogin: some View {
@@ -114,6 +167,28 @@ struct SettingsPanel: View {
         .padding(2)
         .background(RoundedRectangle(cornerRadius: 9).fill(t.chip))
         .fixedSize()
+    }
+
+    /// "Allow…" / "Open…" beside the Notifications row; dimmed while macOS's question is open.
+    private struct PermissionButton: View {
+        let t: CardTheme
+        let title: String
+        let disabled: Bool
+        let action: () -> Void
+        @State private var hover = false
+
+        var body: some View {
+            Button(action: action) {
+                Text(title).font(.card(12, .semibold)).foregroundStyle(t.fg)
+                    .padding(.horizontal, 12).frame(height: 28)
+                    .background(RoundedRectangle(cornerRadius: 9).fill(hover && !disabled ? t.track : t.chip))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(disabled)
+            .opacity(disabled ? 0.5 : 1)
+            .onHover { hover = $0 }
+        }
     }
 
     private struct FooterButton: View {

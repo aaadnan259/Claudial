@@ -23,6 +23,10 @@ final class UsageStore: ObservableObject {
     @Published private(set) var stats: ActivityScanner.Stats?
     /// Launch at login, as macOS reports it.
     @Published private(set) var loginItem: LoginItemState = .off
+    /// Whether macOS lets the app show alerts, as last read.
+    @Published private(set) var notifications: NotificationPermission
+    /// True while macOS's own question is on screen, so a second click can't ask again.
+    @Published private(set) var requestingNotifications = false
     /// "rings" or "bars", kept in state.json as on Windows.
     @Published private(set) var cardView: String
 
@@ -50,6 +54,10 @@ final class UsageStore: ObservableObject {
     private var early = false
     private var loop: Task<Void, Never>?
     private var activity: Task<Void, Never>?
+    /// Set by `start()`, and only in the installed app: never in a demo or `swift run`.
+    private var notifier: Notifier?
+    private var alertState: AlertState
+    private var lastAlertCheck: Double = 0
     private let logs = LogReader()
     private let demoStart = epochNow()
 
@@ -68,6 +76,8 @@ final class UsageStore: ObservableObject {
         }
         self.demo = demo
         cardView = demo ? "rings" : CardState.loadView(from: Paths.stateFile)
+        notifications = demo ? .allowed : .unavailable
+        alertState = demo ? AlertState() : CardState.loadAlerts(from: Paths.stateFile)
         if demo { stats = LogReader.demoStats(now: epochNow()) }
         settings = s
         history = h
@@ -81,6 +91,8 @@ final class UsageStore: ObservableObject {
         guard loop == nil else { return }
         Log.info("started \(AppInfo.version)\(demo ? " (demo)" : "")")
         AppIcon.apply(settings.iconTheme)
+        if !demo, LoginItem.blocker == nil, Bundle.main.bundleIdentifier != nil { notifier = Notifier() }
+        refreshNotifications()
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.handleWake("wake notification") }
         }
@@ -113,6 +125,27 @@ final class UsageStore: ObservableObject {
         refreshLoginItem()
     }
 
+    /// Read it again: the person may have changed it in System Settings.
+    func refreshNotifications() {
+        guard let notifier else { return }
+        Task { [weak self] in
+            let now = await notifier.permission()
+            self?.notifications = now
+        }
+    }
+
+    /// The button beside "Notifications": macOS asks once, after that it's in System Settings.
+    func allowNotifications() {
+        guard let notifier, !requestingNotifications else { return }
+        if notifications == .denied { return Notifier.openSystemSettings() }
+        requestingNotifications = true
+        Task { [weak self] in
+            defer { self?.requestingNotifications = false }
+            let now = await notifier.request()
+            self?.notifications = now
+        }
+    }
+
     func toggleCardView() {
         cardView = cardView == "bars" ? "rings" : "bars"
         if !demo { CardState.saveView(cardView, to: Paths.stateFile) }
@@ -133,6 +166,7 @@ final class UsageStore: ObservableObject {
 
     func popoverDidOpen() {
         refreshLoginItem()
+        refreshNotifications()
         popoverOpenUntil = epochNow() + 300
         rebuild()
         scanLogs()
@@ -174,6 +208,7 @@ final class UsageStore: ObservableObject {
             // tick mistake it for one and fire a duplicate request.
             lastStep = epochNow()
             rebuild()
+            checkAlerts()
             var deadline = epochNow() + nextWait()
             while epochNow() < deadline, !Task.isCancelled {
                 if wakeRequested {
@@ -200,6 +235,12 @@ final class UsageStore: ObservableObject {
                 let step = min(max(deadline - epochNow(), 0.05), popoverOpen ? 1 : 5)
                 try? await Task.sleep(nanoseconds: UInt64(step * 1_000_000_000))
                 tick()
+                // the pace estimate shrinks between polls
+                // rebuilt first, so the alerts never judge a model from before the last 15 s
+                if epochNow() - lastAlertCheck >= 15 {
+                    rebuild()
+                    checkAlerts()
+                }
             }
         }
     }
@@ -229,6 +270,21 @@ final class UsageStore: ObservableObject {
         lastBuild = epochNow()
         let m = buildModel(snapshot, history: history, interval: interval, now: lastBuild)
         if m != model { model = m }
+    }
+
+    /// Shows the alerts that are due. Called by the polling loop only, so opening the card
+    /// or changing a setting never triggers one by itself.
+    private func checkAlerts() {
+        lastAlertCheck = epochNow()
+        guard let notifier else { return }
+        let before = alertState
+        let due = alertsDue(snapshot, model: model, settings: settings, state: &alertState, now: lastAlertCheck)
+        if alertState != before { CardState.saveAlerts(alertState, to: Paths.stateFile) }
+        guard !due.isEmpty else { return }
+        Task { [weak self] in
+            let now = await deliver(due, through: notifier)
+            self?.notifications = now
+        }
     }
 
     private func nextWait() -> Double {

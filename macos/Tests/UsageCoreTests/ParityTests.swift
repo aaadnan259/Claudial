@@ -106,6 +106,34 @@ final class ParityTests: XCTestCase {
         checkWindows(withModels, u["expected_with_models"] as! [String: Any])
     }
 
+    func testAlerts() {
+        let a = Self.cases["alerts"] as! [String: Any]
+        let start = num(a["now"]!)!
+        for c in a["cases"] as! [[Any]] {
+            var state = AlertState()
+            for step in c[1] as! [[String: Any]] {
+                let at = start + num(step["at"]!)!
+                func window(_ v: Any) -> UsageWindow {
+                    let v = v as! [Any]
+                    return UsageWindow(title: "", sub: "", short: "", pct: num(v[0])!,
+                                       resets: num(v[1]).map { Date(timeIntervalSince1970: start + $0) })
+                }
+                let lim = LimitsSnapshot(windows: ["five_hour": window(step["five"]!), "seven_day": window(step["week"]!)],
+                                         status: FetchStatus(rawValue: step["status"] as? String ?? "ok")!, updated: at)
+                var m = buildModel(lim, history: History(samples: []), interval: 120, now: at)
+                m.verdict = (step["verdict"] as? String).flatMap(Verdict.init(rawValue:))
+                m.eta = num(step["eta"] as Any)
+                let got = alertsDue(lim, model: m, settings: AppSettings(), state: &state, now: at).map(\.title)
+                XCTAssertEqual(got, step["expect"] as! [String], "alerts \(c[0]) at \(step["at"]!)")
+                // what's saved must be enough to carry on after a restart
+                let data = try! JSONSerialization.data(withJSONObject: state.json)
+                let reread = AlertState(json: try! JSONSerialization.jsonObject(with: data) as! [String: Any])
+                XCTAssertEqual(reread, state, "\(c[0])")
+                state = reread
+            }
+        }
+    }
+
     func testEtaAndHistoryLine() {
         let e = Self.cases["eta"] as! [String: Any]
         let now = num(e["now"]!)!

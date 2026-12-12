@@ -54,7 +54,7 @@ flowchart LR
   Logs["~/.claude/projects/**/*.jsonl"] --> Scan[Activity Scanner]
   Fetch & Hist & Scan --> Model[View Model & Freshness]
   Model --> UI["Pill / Menu Bar & Card"]
-  Model --> Alerts["Alerts (Windows)"]
+  Model --> Alerts["Desktop alerts"]
 ```
 
 ### Usage polling & auth
@@ -84,6 +84,7 @@ flowchart LR
 ### macOS (`macos/`)
 - **UI:** `MenuBarExtra(.window)` renders a monochrome template ring (shifting to amber/red at 75%/90%, or grey + amber dot when stale) and opens the 360 pt SwiftUI details card over native popover material.
 - **Services:** `UsageStore` coordinates async polling, wake notifications, and `LogReader` (using an autorelease pool per chunk and decoding only counted fields to keep memory low). Repeating animations use Core Animation rather than `TimelineView` to keep idle CPU under 1%.
+- **Alerts:** `UsageCore/Alerts.swift` decides what is due (the rules of `rust/src/alerts.rs`, checked against the same cases in `parity_cases.json`) and `Platform/Notifier.swift` posts it through `UNUserNotificationCenter`. Permission is asked for only from the **Allow…** button in Settings. Alerts are recorded even while they can't be shown, so allowing notifications never brings up old ones. The notification centre is touched only in the installed `.app`: outside a bundle (`swift run`) the call crashes.
 
 ### Linux (`linux/`)
 - **Top bar & GNOME popover:** On GNOME Shell 45–50, a thin companion extension (`linux/gnome-extension/claudial@aaadnan259.github.io/`) draws the live top-bar ring + `%` natively and opens an anchored `PanelMenu.Button` drop-down popover on single left-click (right-click for the quick menu). The Rust daemon exposes `dev.claudial.Service` over session D-Bus (`shell_service.rs`) and renders the exact same Cairo `CardView` into a tmpfs BGRA buffer uploaded straight into `St.ImageContent` (`BGRA_8888_PRE`), suppressing the duplicate `StatusNotifierItem` icon while connected. On non-GNOME desktops (KDE Plasma, XFCE, Sway/Waybar), `tray.rs` (`org.kde.StatusNotifierItem` + `com.canonical.dbusmenu`) and the frameless GTK4 `ApplicationWindow` handle display automatically.
@@ -98,9 +99,9 @@ Data lives in `%APPDATA%\Claudial\` (Windows), `~/Library/Application Support/Cl
 |---|---|:---:|---|
 | `limits_refresh_seconds` | `120` | Win, Mac, Linux | Usage poll interval (min 30 s) |
 | `logs_refresh_seconds` | `5` | Win, Mac, Linux | Local transcript scan interval |
-| `alert_thresholds` | `[75, 90]` | Win, Linux | Toast percentages (`[]` disables) |
-| `alert_on_reset` | `true` | Win, Linux | Toast on timely limit reset (within 30 m) |
-| `alert_on_forecast` | `true` | Win, Linux | Toast when ETA to 100% is under 30 m |
+| `alert_thresholds` | `[75, 90]` | Win, Mac, Linux | Toast percentages (`[]` disables) |
+| `alert_on_reset` | `true` | Win, Mac, Linux | Toast on timely limit reset (within 30 m) |
+| `alert_on_forecast` | `true` | Win, Mac, Linux | Toast when ETA to 100% is under 30 m |
 | `theme` | `"auto"` | Win, Mac, Linux | `auto`, `dark`, or `light` |
 | `icon_theme` | `"dark"` | Win, Mac, Linux | `dark` (Dark Glass) or `light` (Warm Ceramic) |
 | `show_model_limits` | `false` | Win, Mac, Linux | Include per-model `seven_day_*` rows |

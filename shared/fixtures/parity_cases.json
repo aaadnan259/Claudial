@@ -1,5 +1,5 @@
 {
-  "_comment": "Shared test table. The Rust app (rust/src/parity_tests.rs) and the macOS app (macos/Tests/UsageCoreTests/ParityTests.swift) both check every case here, so the two implementations of the honesty rules can't drift apart. Times are Unix epoch seconds. 'inf' means infinity, null means none.",
+  "_comment": "Shared test table. The Windows Rust app (rust/src/parity_tests.rs), the Linux app (linux/src/parity_tests.rs) and the macOS app (macos/Tests/UsageCoreTests/ParityTests.swift) all check every case here, so the three implementations of the honesty rules can't drift apart. Times are Unix epoch seconds. 'inf' means infinity, null means none.",
   "display_pct": [[56.5, 57], [56.4, 56], [99.6, 99], [99.99, 99], [100.0, 100], [100.4, 100], [0.0, 0]],
   "fmt_eta": [[300, "under 10 min"], [1380, "~25 min"], [3480, "~1h"], [4800, "~1h 15m"], [12000, "~3h 30m"]],
   "fmt_dur": [[15780, false, "4h 23m"], [15780, true, "4h23m"], [20, false, "1m"], [-5, false, "1m"], [3600, false, "1h 0m"], [176400, false, "2d 1h"], [176400, true, "2d1h"]],
@@ -67,6 +67,47 @@
     "resets_in": 3600,
     "rising": {"start": 40, "per_min": 1, "window_pct": 49, "expected": 3060},
     "flat": {"start": 40, "per_min": 0, "window_pct": 40, "expected": "inf"}
+  },
+  "alerts": {
+    "_comment": "Each case is one run of checks that share saved state. 'at' and the reset times are seconds after 'now'; five/week are [pct, resets]; verdict/eta are the 5-hour forecast (default: none); expect lists the titles, in order. Checked by the Windows, Linux and macOS apps.",
+    "now": 1800000000,
+    "cases": [
+      ["each threshold once per window", [
+        {"at": 0, "five": [60, 7200], "week": [10, 400000], "expect": []},
+        {"at": 120, "five": [80, 7200], "week": [10, 400000], "expect": ["Claude 5-hour limit: 80% used"]},
+        {"at": 240, "five": [81, 7215], "week": [10, 400000], "expect": []},
+        {"at": 360, "five": [91, 7200], "week": [76, 400000], "expect": ["Claude 5-hour limit: 91% used", "Claude Weekly limit: 76% used"]}
+      ]],
+      ["a jump past both thresholds gives both", [
+        {"at": 0, "five": [95, 7200], "week": [10, 400000], "expect": ["Claude 5-hour limit: 95% used", "Claude 5-hour limit: 95% used"]}
+      ]],
+      ["never while the last fetch failed", [
+        {"at": 0, "status": "error", "five": [95, 7200], "week": [95, 400000], "expect": []},
+        {"at": 120, "status": "expired", "five": [95, 7200], "week": [95, 400000], "expect": []}
+      ]],
+      ["a reset, then a new window", [
+        {"at": 0, "five": [80, 600], "week": [10, 400000], "expect": ["Claude 5-hour limit: 80% used"]},
+        {"at": 660, "five": [0, 18600], "week": [10, 400000], "expect": ["Claude 5-hour limit reset"]},
+        {"at": 780, "five": [78, 18600], "week": [10, 400000], "expect": ["Claude 5-hour limit: 78% used"]}
+      ]],
+      ["no late or pointless reset alert", [
+        {"at": 0, "five": [60, 600], "week": [0, 1200], "expect": []},
+        {"at": 10800, "five": [0, 28800], "week": [0, 600000], "expect": []}
+      ]],
+      ["a window without a reset time", [
+        {"at": 0, "five": [80, null], "week": [10, null], "expect": ["Claude 5-hour limit: 80% used"]},
+        {"at": 120, "five": [81, null], "week": [10, null], "expect": []}
+      ]],
+      ["limit ahead, once and only when close", [
+        {"at": 0, "five": [50, 10800], "week": [10, 400000], "verdict": "hit", "eta": 1800, "expect": []},
+        {"at": 120, "five": [50, 10800], "week": [10, 400000], "verdict": "under", "eta": 900, "expect": []},
+        {"at": 240, "five": [50, 10800], "week": [10, 400000], "verdict": "hit", "eta": 900, "expect": ["Claude: limit ahead"]},
+        {"at": 360, "five": [52, 10800], "week": [10, 400000], "verdict": "hit", "eta": 800, "expect": []}
+      ]],
+      ["no limit ahead from 90%", [
+        {"at": 0, "five": [90, 10800], "week": [10, 400000], "verdict": "hit", "eta": 900, "expect": ["Claude 5-hour limit: 90% used", "Claude 5-hour limit: 90% used"]}
+      ]]
+    ]
   },
   "history_line": "{\"t\":1763000000.5,\"w\":{\"five_hour\":[12.5,\"2026-11-26T15:00:00.123456+00:00\"],\"seven_day\":[3,null]}}"
 }

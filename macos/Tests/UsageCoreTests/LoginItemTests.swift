@@ -23,6 +23,13 @@ final class CompactCardTests: XCTestCase {
         XCTAssertFalse(CompactCard.isCompact(screenHeight: nil, override: nil))
     }
 
+    func testSettingsRowsAreCappedOnlyOnASmallScreen() {
+        XCTAssertNil(CompactCard.settingsRowsHeight(screenHeight: 875, override: nil))
+        XCTAssertNil(CompactCard.settingsRowsHeight(screenHeight: nil, override: nil))
+        XCTAssertEqual(CompactCard.settingsRowsHeight(screenHeight: 875, override: "700"), 525)
+        XCTAssertEqual(CompactCard.settingsRowsHeight(screenHeight: 200, override: nil), 160)
+    }
+
     func testTheTestSwitchStandsInForTheScreen() {
         XCTAssertTrue(CompactCard.isCompact(screenHeight: 875, override: "600"))
         XCTAssertFalse(CompactCard.isCompact(screenHeight: 600, override: "900"))
