@@ -83,7 +83,7 @@ If you use **Claude Pro** or **Claude Max**, your plan has two usage limits: a r
 | **Pace forecast** | Tells you *"At this pace, limit in ~1h 30m"*, estimated from your last 30 minutes of use, alongside a 5-hour timeline. |
 | **Shows when data is old** | If you're offline or signed out, the numbers turn **grey with an amber dot** instead of pretending old numbers are live. |
 | **Local Claude Code activity** | Estimates tokens used today, over 7 days, tokens/min right now, and a 4-week hourly activity heatmap, all read from this computer's Claude Code logs. |
-| **Helpful alerts** *(Windows & Linux)* | Optional desktop notifications at 75% and 90%, when a limit resets, and when you're on pace to hit 100%. |
+| **Helpful alerts** | Optional desktop notifications at 75% and 90%, when a limit resets, and when you're on pace to hit 100%. |
 | **Light and dark** | Follows your system theme (or lock Light/Dark), including a choice between **Dark Glass** and **Warm Light** app icons. |
 | **Small and fast** | Built natively: a single **~1.3 MB** program on Windows (Rust/Direct2D), a zero-dependency **Swift/SwiftUI** app on macOS, and a single **~2.3 MB** Rust/GTK4 binary on Linux. |
 
@@ -107,7 +107,7 @@ If you use **Claude Pro** or **Claude Max**, your plan has two usage limits: a r
 | **Requires** | Windows 11 | macOS 14 Sonoma or later (Intel & Apple Silicon) | GTK 4 + Wayland or X11 (GNOME, KDE Plasma, XFCE, Sway/Waybar, etc.) |
 | **Details card** | Rings or bars, pace forecast, 5-hour timeline, activity stats, heatmap, settings | Identical card in native macOS popover glass | Identical card in native GTK4 + Cairo rounded glass |
 | **Start at login** | Yes (*Start with Windows*, on by default) | Yes (*Launch at login*, turn on in Settings) | Yes (*Start at login* via XDG autostart; enabled by `--install`) |
-| **Alerts** | Yes (thresholds, pace, reset) | Not yet | Yes (thresholds, pace, reset via desktop notifications) |
+| **Alerts** | Yes (thresholds, pace, reset) | Yes (thresholds, pace, reset), once you allow notifications in Settings | Yes (thresholds, pace, reset via desktop notifications) |
 | **Auth handling** | Reads & refreshes `.credentials.json` | Strictly read-only (Keychain → `.credentials.json`) | Strictly read-only (`.credentials.json`) |
 
 ---
@@ -343,7 +343,7 @@ Click **⚙** in the card to customize Claudial:
 | **Refresh interval** | Yes | Yes | Yes | Every 30 s to 5 min *(2 min default)* |
 | **Start / Launch at login** | Yes | Yes | Yes | On by default on Windows & Linux `--install`; opt-in on macOS |
 | **Pill style & visibility** | Yes | - | - | Bars, ring, or text · Fade when idle · Show only while using Claude · Hide during fullscreen · Taskbar button with progress |
-| **Alerts** | Yes | Not yet | Yes | Notify at 75% and 90%, on limit reset, and when on pace to hit 100% |
+| **Alerts** | Yes | Yes | Yes | Notify at 75% and 90%, on limit reset, and when on pace to hit 100%. On macOS, click **Allow…** in Settings first |
 | **Top bar & model limits** | - | Yes | Yes | Show weekly % next to session % in top bar · Show per-model weekly limits |
 
 <details>

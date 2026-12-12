@@ -23,16 +23,20 @@ struct CardView: View {
     private var showSettings: Bool { settingsOpen || (snapshot && settingsInitiallyOpen) }
     /// Leave out the activity section when the whole card wouldn't fit on the screen.
     private var compact: Bool {
-        !snapshot && CompactCard.isCompact(screenHeight: NSScreen.main.map { Double($0.visibleFrame.height) },
-                                           override: ProcessInfo.processInfo.environment["CUW_SCREEN_HEIGHT"])
+        !snapshot && CompactCard.isCompact(screenHeight: screenHeight, override: screenOverride)
     }
+    private var settingsRowsHeight: CGFloat? {
+        snapshot ? nil : CompactCard.settingsRowsHeight(screenHeight: screenHeight, override: screenOverride).map { CGFloat($0) }
+    }
+    private var screenHeight: Double? { NSScreen.main.map { Double($0.visibleFrame.height) } }
+    private var screenOverride: String? { ProcessInfo.processInfo.environment["CUW_SCREEN_HEIGHT"] }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
             Spacer().frame(height: 14)
             if showSettings {
-                SettingsPanel(store: store, t: t) { settingsOpen = false }
+                SettingsPanel(store: store, t: t, maxRowsHeight: settingsRowsHeight) { settingsOpen = false }
             } else {
                 content
             }
