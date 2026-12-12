@@ -97,12 +97,16 @@ public func alertsDue(_ lim: LimitsSnapshot, model: UsageModel, settings: AppSet
             state.last[key] = .init(window: window, pct: w.pct, resets: w.resets.map(formatISO))
         }
 
+        // A jump past several thresholds at once records them all but shows only the highest:
+        // the banners would only differ by a number.
+        var crossed: AlertNotice?
         for th in settings.alertThresholds.sorted() {
             guard w.pct >= Double(th), state.fire(String(th), in: window) else { continue }
             let when = w.resets.map { " Resets \(Fmt.dayTime($0, now: Date(timeIntervalSince1970: now), tz: tz))." } ?? ""
-            out.append(AlertNotice(id: "\(window)|\(th)", title: "Claude \(name): \(Fmt.displayPct(w.pct))% used",
-                                   body: "You've crossed \(th)% of your \(name.lowercased()).\(when)"))
+            crossed = AlertNotice(id: "\(window)|\(th)", title: "Claude \(name): \(Fmt.displayPct(w.pct))% used",
+                                  body: "You've crossed \(th)% of your \(name.lowercased()).\(when)")
         }
+        if let crossed { out.append(crossed) }
 
         if key == "five_hour", settings.alertOnForecast, model.verdict == .hit,
            let eta = model.eta, eta < 1800, w.pct < 90, state.fire("forecast", in: window) {
