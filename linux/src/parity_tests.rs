@@ -3,11 +3,11 @@
 //! so formatting and honesty rules can never drift apart.
 
 use crate::config::Store;
-use crate::data::fetch::{LimitsFetcher, http_status, next_backoff, offline_retry};
+use crate::data::fetch::{LimitsFetcher, LimitsSnapshot, http_status, next_backoff, offline_retry};
 use crate::data::history::{History, Sample};
 use crate::data::{Window, from_ts, iso, parse_iso, reset_key, ts};
 use crate::model::{
-    FreshState, Verdict, display_pct, fmt_age, fmt_dur, fmt_eta, fmt_tokens, forecast_verdict, freshness,
+    FreshState, Verdict, build_model, display_pct, fmt_age, fmt_dur, fmt_eta, fmt_tokens, forecast_verdict, freshness,
 };
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -150,6 +150,46 @@ fn usage_response() {
     let got = f.parse(&u["input"]);
     check_windows(&got, &u["expected"]);
     check_windows(&got, &u["expected_with_models"]);
+}
+
+#[test]
+fn alerts() {
+    let c = cases();
+    let start = c["alerts"]["now"].as_f64().unwrap();
+    for case in c["alerts"]["cases"].as_array().unwrap() {
+        let store = Store::for_tests();
+        for step in case[1].as_array().unwrap() {
+            let at = start + step["at"].as_f64().unwrap();
+            let w = |v: &Value| Window {
+                title: String::new(),
+                sub: String::new(),
+                short: String::new(),
+                pct: v[0].as_f64().unwrap(),
+                resets: v[1].as_f64().map(|r| from_ts(start + r)),
+            };
+            let lim = LimitsSnapshot {
+                windows: BTreeMap::from([
+                    ("five_hour".into(), w(&step["five"])),
+                    ("seven_day".into(), w(&step["week"])),
+                ]),
+                plan: None,
+                status: step["status"].as_str().unwrap_or("ok").into(),
+                error: String::new(),
+                updated: Some(at),
+            };
+            let mut m = build_model(&lim, &History::new(vec![], false), 120.0, at);
+            m.verdict = match step["verdict"].as_str() {
+                Some("hit") => Some(Verdict::Hit),
+                Some("under") => Some(Verdict::Under),
+                _ => None,
+            };
+            m.eta = step["eta"].as_f64();
+            let got: Vec<String> =
+                crate::alerts::check(&store, &lim, &m, from_ts(at)).into_iter().map(|(title, _)| title).collect();
+            let want: Vec<&str> = step["expect"].as_array().unwrap().iter().map(|t| t.as_str().unwrap()).collect();
+            assert_eq!(got, want, "alerts {}: {step}", case[0]);
+        }
+    }
 }
 
 #[test]

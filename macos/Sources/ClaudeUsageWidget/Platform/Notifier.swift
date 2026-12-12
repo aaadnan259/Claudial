@@ -58,9 +58,11 @@ final class Notifier: NSObject, AlertSender, UNUserNotificationCenterDelegate {
     }
 
     static func openSystemSettings() {
+        let page = "x-apple.systempreferences:com.apple.Notifications-Settings.extension"
         let id = Bundle.main.bundleIdentifier ?? ""
-        if let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(id)") {
-            NSWorkspace.shared.open(url)
-        }
+        if let url = URL(string: "\(page)?id=\(id)"), NSWorkspace.shared.open(url) { return }
+        // This app's own entry didn't open: the general Notifications page still does.
+        Log.warn("notifications: couldn't open this app's page in System Settings; opening the list")
+        if let url = URL(string: page) { NSWorkspace.shared.open(url) }
     }
 }

@@ -25,6 +25,8 @@ final class UsageStore: ObservableObject {
     @Published private(set) var loginItem: LoginItemState = .off
     /// Whether macOS lets the app show alerts, as last read.
     @Published private(set) var notifications: NotificationPermission
+    /// True while macOS's own question is on screen, so a second click can't ask again.
+    @Published private(set) var requestingNotifications = false
     /// "rings" or "bars", kept in state.json as on Windows.
     @Published private(set) var cardView: String
 
@@ -89,7 +91,7 @@ final class UsageStore: ObservableObject {
         guard loop == nil else { return }
         Log.info("started \(AppInfo.version)\(demo ? " (demo)" : "")")
         AppIcon.apply(settings.iconTheme)
-        if !demo, LoginItem.blocker == nil { notifier = Notifier() }
+        if !demo, LoginItem.blocker == nil, Bundle.main.bundleIdentifier != nil { notifier = Notifier() }
         refreshNotifications()
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.handleWake("wake notification") }
@@ -126,14 +128,22 @@ final class UsageStore: ObservableObject {
     /// Read it again: the person may have changed it in System Settings.
     func refreshNotifications() {
         guard let notifier else { return }
-        Task { notifications = await notifier.permission() }
+        Task { [weak self] in
+            let now = await notifier.permission()
+            self?.notifications = now
+        }
     }
 
     /// The button beside "Notifications": macOS asks once, after that it's in System Settings.
     func allowNotifications() {
-        guard let notifier else { return }
+        guard let notifier, !requestingNotifications else { return }
         if notifications == .denied { return Notifier.openSystemSettings() }
-        Task { notifications = await notifier.request() }
+        requestingNotifications = true
+        Task { [weak self] in
+            defer { self?.requestingNotifications = false }
+            let now = await notifier.request()
+            self?.notifications = now
+        }
     }
 
     func toggleCardView() {
@@ -226,7 +236,11 @@ final class UsageStore: ObservableObject {
                 try? await Task.sleep(nanoseconds: UInt64(step * 1_000_000_000))
                 tick()
                 // the pace estimate shrinks between polls
-                if epochNow() - lastAlertCheck >= 15 { checkAlerts() }
+                // rebuilt first, so the alerts never judge a model from before the last 15 s
+                if epochNow() - lastAlertCheck >= 15 {
+                    rebuild()
+                    checkAlerts()
+                }
             }
         }
     }
@@ -267,7 +281,10 @@ final class UsageStore: ObservableObject {
         let due = alertsDue(snapshot, model: model, settings: settings, state: &alertState, now: lastAlertCheck)
         if alertState != before { CardState.saveAlerts(alertState, to: Paths.stateFile) }
         guard !due.isEmpty else { return }
-        Task { notifications = await deliver(due, through: notifier) }
+        Task { [weak self] in
+            let now = await deliver(due, through: notifier)
+            self?.notifications = now
+        }
     }
 
     private func nextWait() -> Double {

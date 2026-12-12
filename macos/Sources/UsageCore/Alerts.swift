@@ -68,7 +68,7 @@ public struct AlertState: Equatable, Sendable {
 
     /// Forgets the oldest windows, never a current one: those would alert again.
     fileprivate mutating func prune(keeping current: Set<String>) {
-        func bucket(_ window: String) -> Int64 { Int64(window.split(separator: "|").last ?? "") ?? .min }
+        func bucket(_ window: String) -> Int64 { Int64(window.split(separator: "|", omittingEmptySubsequences: false).last ?? "") ?? .min }
         let old = fired.keys.filter { !current.contains($0) }.sorted { (bucket($0), $0) < (bucket($1), $1) }
         for window in old.prefix(max(fired.count - Self.maxWindows, 0)) { fired[window] = nil }
     }

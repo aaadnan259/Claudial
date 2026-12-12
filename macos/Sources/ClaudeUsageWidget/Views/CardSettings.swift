@@ -67,16 +67,11 @@ struct SettingsPanel: View {
     @ViewBuilder private var alerts: some View {
         let permission = NotificationRow(store.notifications, blocker: LoginItem.blocker)
         if let permission {
-            row("Notifications", permission.note) {
+            let waiting = store.requestingNotifications
+            row("Notifications", waiting ? "Check the macOS prompt at the top right" : permission.note) {
                 if let title = permission.button {
-                    Button { store.allowNotifications() } label: {
-                        Text(title).font(.card(12, .semibold)).foregroundStyle(t.fg)
-                            .padding(.horizontal, 12).frame(height: 28)
-                            .background(RoundedRectangle(cornerRadius: 9).fill(t.chip))
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("\(title) notifications")
+                    PermissionButton(t: t, title: title, disabled: waiting) { store.allowNotifications() }
+                        .accessibilityLabel("\(title) notifications")
                 }
             }
         }
@@ -172,6 +167,28 @@ struct SettingsPanel: View {
         .padding(2)
         .background(RoundedRectangle(cornerRadius: 9).fill(t.chip))
         .fixedSize()
+    }
+
+    /// "Allow…" / "Open…" beside the Notifications row; dimmed while macOS's question is open.
+    private struct PermissionButton: View {
+        let t: CardTheme
+        let title: String
+        let disabled: Bool
+        let action: () -> Void
+        @State private var hover = false
+
+        var body: some View {
+            Button(action: action) {
+                Text(title).font(.card(12, .semibold)).foregroundStyle(t.fg)
+                    .padding(.horizontal, 12).frame(height: 28)
+                    .background(RoundedRectangle(cornerRadius: 9).fill(hover && !disabled ? t.track : t.chip))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(disabled)
+            .opacity(disabled ? 0.5 : 1)
+            .onHover { hover = $0 }
+        }
     }
 
     private struct FooterButton: View {

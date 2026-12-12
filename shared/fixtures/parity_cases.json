@@ -1,5 +1,5 @@
 {
-  "_comment": "Shared test table. The Rust app (rust/src/parity_tests.rs) and the macOS app (macos/Tests/UsageCoreTests/ParityTests.swift) both check every case here, so the two implementations of the honesty rules can't drift apart. Times are Unix epoch seconds. 'inf' means infinity, null means none.",
+  "_comment": "Shared test table. The Windows Rust app (rust/src/parity_tests.rs), the Linux app (linux/src/parity_tests.rs) and the macOS app (macos/Tests/UsageCoreTests/ParityTests.swift) all check every case here, so the three implementations of the honesty rules can't drift apart. Times are Unix epoch seconds. 'inf' means infinity, null means none.",
   "display_pct": [[56.5, 57], [56.4, 56], [99.6, 99], [99.99, 99], [100.0, 100], [100.4, 100], [0.0, 0]],
   "fmt_eta": [[300, "under 10 min"], [1380, "~25 min"], [3480, "~1h"], [4800, "~1h 15m"], [12000, "~3h 30m"]],
   "fmt_dur": [[15780, false, "4h 23m"], [15780, true, "4h23m"], [20, false, "1m"], [-5, false, "1m"], [3600, false, "1h 0m"], [176400, false, "2d 1h"], [176400, true, "2d1h"]],
@@ -69,7 +69,7 @@
     "flat": {"start": 40, "per_min": 0, "window_pct": 40, "expected": "inf"}
   },
   "alerts": {
-    "_comment": "Each case is one run of checks that share saved state. 'at' and the reset times are seconds after 'now'; five/week are [pct, resets]; verdict/eta are the 5-hour forecast (default: none); expect lists the titles, in order. Checked by the Windows and macOS apps.",
+    "_comment": "Each case is one run of checks that share saved state. 'at' and the reset times are seconds after 'now'; five/week are [pct, resets]; verdict/eta are the 5-hour forecast (default: none); expect lists the titles, in order. Checked by the Windows, Linux and macOS apps.",
     "now": 1800000000,
     "cases": [
       ["each threshold once per window", [
