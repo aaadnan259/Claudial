@@ -27,7 +27,16 @@ final class AlertsTests: XCTestCase {
         let old = lim(95, updated: now - 301) // fresh means up to 2 × 120 + 60 s
         XCTAssertEqual(due(old, &s), [])
         XCTAssertEqual(s, AlertState())
-        XCTAssertEqual(due(lim(95, updated: now - 300), &s).count, 2)
+        XCTAssertEqual(due(lim(95, updated: now - 300), &s).count, 1)
+    }
+
+    func testAJumpPastBothThresholdsShowsOneAlertAndRecordsBoth() {
+        var s = AlertState()
+        let shown = due(lim(95), &s)
+        XCTAssertEqual(shown.count, 1)
+        XCTAssertTrue(shown[0].body.hasPrefix("You've crossed 90% of your 5-hour limit."))
+        XCTAssertEqual(s.fired["five_hour|3000012"], ["75", "90"]) // the 75% one must not come back later
+        XCTAssertEqual(due(lim(96), &s), [])
     }
 
     func testWording() {
@@ -36,7 +45,7 @@ final class AlertsTests: XCTestCase {
                                                       body: "You've crossed 75% of your 5-hour limit. Resets 10:00 AM.")])
         // like the card, never 100% before the limit is reached
         var close = AlertState()
-        XCTAssertEqual(due(lim(99.6), &close).map(\.title), Array(repeating: "Claude 5-hour limit: 99% used", count: 2))
+        XCTAssertEqual(due(lim(99.6), &close).map(\.title), ["Claude 5-hour limit: 99% used"])
         var bare = AlertState()
         XCTAssertEqual(due(lim(80, resets: nil), &bare).first?.body, "You've crossed 75% of your 5-hour limit.")
     }

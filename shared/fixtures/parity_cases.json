@@ -78,8 +78,8 @@
         {"at": 240, "five": [81, 7215], "week": [10, 400000], "expect": []},
         {"at": 360, "five": [91, 7200], "week": [76, 400000], "expect": ["Claude 5-hour limit: 91% used", "Claude Weekly limit: 76% used"]}
       ]],
-      ["a jump past both thresholds gives both", [
-        {"at": 0, "five": [95, 7200], "week": [10, 400000], "expect": ["Claude 5-hour limit: 95% used", "Claude 5-hour limit: 95% used"]}
+      ["a jump past both thresholds gives one alert, for the higher", [
+        {"at": 0, "five": [95, 7200], "week": [10, 400000], "expect": ["Claude 5-hour limit: 95% used"]}
       ]],
       ["never while the last fetch failed", [
         {"at": 0, "status": "error", "five": [95, 7200], "week": [95, 400000], "expect": []},
@@ -105,7 +105,7 @@
         {"at": 360, "five": [52, 10800], "week": [10, 400000], "verdict": "hit", "eta": 800, "expect": []}
       ]],
       ["no limit ahead from 90%", [
-        {"at": 0, "five": [90, 10800], "week": [10, 400000], "verdict": "hit", "eta": 900, "expect": ["Claude 5-hour limit: 90% used", "Claude 5-hour limit: 90% used"]}
+        {"at": 0, "five": [90, 10800], "week": [10, 400000], "verdict": "hit", "eta": 900, "expect": ["Claude 5-hour limit: 90% used"]}
       ]]
     ]
   },

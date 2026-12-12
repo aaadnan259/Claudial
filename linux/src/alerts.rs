@@ -64,6 +64,8 @@ pub fn check(store: &Store, lim: &LimitsSnapshot, model: &Model, now: DateTime<U
             let fired = fired.as_array_mut().unwrap();
             let mut ths = thresholds.clone();
             ths.sort();
+            // a jump past several thresholds records them all but shows only the highest
+            let mut crossed = None;
             for th in ths {
                 if w.pct >= th as f64 && !fired.iter().any(|f| f.as_i64() == Some(th)) {
                     fired.push(json!(th));
@@ -73,12 +75,13 @@ pub fn check(store: &Store, lim: &LimitsSnapshot, model: &Model, now: DateTime<U
                         .as_ref()
                         .map(|r| format!(" Resets {}.", fmt_day_time(r)))
                         .unwrap_or_default();
-                    out.push((
+                    crossed = Some((
                         format!("Claude {name}: {:.0}% used", w.pct),
                         format!("You've crossed {th}% of your {}.{when}", name.to_lowercase()),
                     ));
                 }
             }
+            out.extend(crossed);
             if key == "five_hour"
                 && on_forecast
                 && model.verdict == Some(Verdict::Hit)
