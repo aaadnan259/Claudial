@@ -89,6 +89,11 @@ jobs:
           (cd linux/build && sha256sum -c "Claudial-v${V}-linux-x64.tar.gz.sha256")
           (cd linux/build && sha256sum -c "Claudial-v${V}-linux-x64.deb.sha256")
           dpkg-deb --info "linux/build/Claudial-v${V}-linux-x64.deb"
+          # the package must ask for at least the glibc and GTK the binary was built against
+          DEPENDS=$(dpkg-deb --field "linux/build/Claudial-v${V}-linux-x64.deb" Depends)
+          echo "Depends: $DEPENDS"
+          echo "$DEPENDS" | grep -Eq 'libc6 \(>= 2\.[0-9]+' || { echo "::error::no libc6 minimum in Depends"; exit 1; }
+          echo "$DEPENDS" | grep -q 'libgtk-4-1 (>= 4.10)' || { echo "::error::no GTK 4.10 minimum in Depends"; exit 1; }
           dpkg-deb --contents "linux/build/Claudial-v${V}-linux-x64.deb"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -127,4 +132,9 @@ jobs:
           TAG="$GITHUB_REF_NAME"
           gh release view "$TAG" >/dev/null 2>&1 ||
             gh release create "$TAG" --draft --verify-tag --title "Claudial $TAG" --notes-file .github/RELEASE_NOTES.md
+          # never change a published release: re-running an old tag's workflow must not
+          # replace files whose checksums people (and WinGet or the AUR) already rely on
+          if [[ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" != "true" ]]; then
+            echo "::error::release $TAG is already published; its files are not replaced"; exit 1
+          fi
           gh release upload "$TAG" dist/*.tar.gz dist/*.deb dist/*.sha256 --clobber
