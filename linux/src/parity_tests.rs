@@ -175,7 +175,7 @@ fn alerts() {
                 plan: None,
                 status: step["status"].as_str().unwrap_or("ok").into(),
                 error: String::new(),
-                updated: Some(at),
+                updated: Some(at - step["age"].as_f64().unwrap_or(0.0)),
             };
             let mut m = build_model(&lim, &History::new(vec![], false), 120.0, at);
             m.verdict = match step["verdict"].as_str() {

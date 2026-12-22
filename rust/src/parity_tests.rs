@@ -148,7 +148,7 @@ fn alerts() {
                                          pct: v[0].as_f64().unwrap(), resets: v[1].as_f64().map(|r| from_ts(start + r)) };
             let lim = LimitsSnapshot {
                 windows: BTreeMap::from([("five_hour".into(), w(&step["five"])), ("seven_day".into(), w(&step["week"]))]),
-                plan: None, status: step["status"].as_str().unwrap_or("ok").into(), error: String::new(), updated: Some(at),
+                plan: None, status: step["status"].as_str().unwrap_or("ok").into(), error: String::new(), updated: Some(at - step["age"].as_f64().unwrap_or(0.0)),
             };
             let mut m = build_model(&lim, &History::new(vec![], false), 120.0, at);
             m.verdict = match step["verdict"].as_str() {

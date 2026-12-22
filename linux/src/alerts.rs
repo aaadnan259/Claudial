@@ -4,15 +4,19 @@
 use crate::config::Store;
 use crate::data::fetch::LimitsSnapshot;
 use crate::data::{iso, parse_iso, reset_key};
-use crate::model::{Model, Verdict, fmt_day_time, fmt_eta};
+use crate::model::{FreshState, Model, Verdict, display_pct, fmt_day_time, fmt_eta};
 use chrono::{DateTime, Duration, Utc};
 use serde_json::{Value, json};
+
+/// How far a reset may be ahead of this computer's clock and still count as passed: the
+/// server's clock and ours can differ by a few seconds when a window rolls over.
+const RESET_SLACK: i64 = 60;
 
 /// Returns the notifications to show, as (title, message). Updates `store.state`.
 pub fn check(store: &Store, lim: &LimitsSnapshot, model: &Model, now: DateTime<Utc>) -> Vec<(String, String)> {
     let mut out = Vec::new();
-    if lim.status != "ok" {
-        return out; // never alert from cached or stale values
+    if lim.status != "ok" || model.fresh.state != FreshState::Fresh {
+        return out; // never alert from cached or stale values, even when the last fetch was ok
     }
     let cfg = store.cfg();
     let thresholds: Vec<i64> = cfg
@@ -48,8 +52,8 @@ pub fn check(store: &Store, lim: &LimitsSnapshot, model: &Model, now: DateTime<U
                 .unwrap_or(0.0);
             if prev.is_some() && prev_rkey.as_deref() != Some(rkey.as_str()) && on_reset {
                 let pr = parse_iso(prev.as_ref().and_then(|p| p.get("resets")).and_then(Value::as_str));
-                if pr.is_some_and(|pr| now - Duration::minutes(30) <= pr && pr <= now) && prev_pct >= 1.0 {
-                    out.push((format!("Claude {name} reset"), format!("You're back to {:.0}%.", w.pct)));
+                if pr.is_some_and(|pr| now - Duration::minutes(30) <= pr && pr <= now + Duration::seconds(RESET_SLACK)) && prev_pct >= 1.0 {
+                    out.push((format!("Claude {name} reset"), format!("You're back to {}%.", display_pct(w.pct))));
                 }
             }
             if prev.is_none() || prev_rkey.as_deref() != Some(rkey.as_str()) || (prev_pct - w.pct).abs() >= 0.5 {
@@ -76,7 +80,7 @@ pub fn check(store: &Store, lim: &LimitsSnapshot, model: &Model, now: DateTime<U
                         .map(|r| format!(" Resets {}.", fmt_day_time(r)))
                         .unwrap_or_default();
                     crossed = Some((
-                        format!("Claude {name}: {:.0}% used", w.pct),
+                        format!("Claude {name}: {}% used", display_pct(w.pct)),
                         format!("You've crossed {th}% of your {}.{when}", name.to_lowercase()),
                     ));
                 }
