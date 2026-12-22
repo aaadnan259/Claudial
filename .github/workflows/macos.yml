@@ -156,4 +156,9 @@ jobs:
           TAG="$GITHUB_REF_NAME"
           gh release view "$TAG" >/dev/null 2>&1 ||
             gh release create "$TAG" --draft --verify-tag --title "Claudial $TAG" --notes-file .github/RELEASE_NOTES.md
+          # never change a published release: re-running an old tag's workflow must not
+          # replace files whose checksums people (and WinGet or the AUR) already rely on
+          if [[ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" != "true" ]]; then
+            echo "::error::release $TAG is already published; its files are not replaced"; exit 1
+          fi
           gh release upload "$TAG" dist/*.dmg dist/*.sha256 --clobber

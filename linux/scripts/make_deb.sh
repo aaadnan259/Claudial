@@ -58,6 +58,15 @@ EOF
 chmod 644 "$STAGE/usr/share/applications/claudial.desktop"
 
 INSTALLED_KB=$(du -sk "$STAGE/usr" | awk '{print $1}')
+# The newest glibc symbol version the binary needs: apt then refuses systems that are too
+# old (Debian 12, Ubuntu 22.04) instead of installing a program that can't start.
+GLIBC_MIN=$(objdump -T "$BIN" | grep -o 'GLIBC_[0-9][0-9.]*' | sed 's/GLIBC_//' | sort -uV | tail -n1)
+if [[ -z "$GLIBC_MIN" ]]; then
+  echo "error: no GLIBC symbol versions found in $BIN" >&2
+  exit 1
+fi
+# linux/Cargo.toml builds gtk4 with the "v4_10" feature
+GTK_MIN="4.10"
 cat > "$STAGE/DEBIAN/control" << EOF
 Package: claudial
 Version: ${VERSION}
@@ -65,7 +74,7 @@ Section: utils
 Priority: optional
 Architecture: ${DEB_ARCH}
 Installed-Size: ${INSTALLED_KB}
-Depends: libgtk-4-1, libcairo2, libpango-1.0-0, libpangocairo-1.0-0, curl
+Depends: libc6 (>= ${GLIBC_MIN}), libgtk-4-1 (>= ${GTK_MIN}), libcairo2, libpango-1.0-0, libpangocairo-1.0-0, curl
 Maintainer: aaadnan259 <aaadnan259@users.noreply.github.com>
 Homepage: https://github.com/aaadnan259/Claudial
 Description: Native Claude plan usage monitor for Linux

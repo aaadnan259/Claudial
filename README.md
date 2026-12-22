@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="#install-on-windows"><img src="https://img.shields.io/badge/Windows_11-Native_Rust_%C2%B7_~1.3_MB-0078D4?style=flat-square&logo=windows11&logoColor=white" alt="Windows 11 · Native Rust ~1.3 MB"></a>
+  <a href="#install-on-windows"><img src="https://img.shields.io/badge/Windows_11-Native_Rust_%C2%B7_~1.4_MB-0078D4?style=flat-square&logo=windows11&logoColor=white" alt="Windows 11 · Native Rust ~1.4 MB"></a>
   <a href="#install-on-macos"><img src="https://img.shields.io/badge/macOS_14%2B-Native_Swift_%C2%B7_Universal-111111?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+ · Native Swift Universal"></a>
   <a href="#install-on-linux"><img src="https://img.shields.io/badge/Linux-Native_Rust_%C2%B7_GTK4_%C2%B7_~2.3_MB-E95420?style=flat-square&logo=linux&logoColor=white" alt="Linux · Native Rust GTK4 ~2.3 MB"></a>
   <a href="https://github.com/aaadnan259/Claudial/actions/workflows/windows.yml"><img src="https://img.shields.io/github/actions/workflow/status/aaadnan259/Claudial/windows.yml?style=flat-square&label=Windows%20build" alt="Windows build"></a>
@@ -85,7 +85,7 @@ If you use **Claude Pro** or **Claude Max**, your plan has two usage limits: a r
 | **Local Claude Code activity** | Estimates tokens used today, over 7 days, tokens/min right now, and a 4-week hourly activity heatmap, all read from this computer's Claude Code logs. |
 | **Helpful alerts** | Optional desktop notifications at 75% and 90%, when a limit resets, and when you're on pace to hit 100%. |
 | **Light and dark** | Follows your system theme (or lock Light/Dark), including a choice between **Dark Glass** and **Warm Light** app icons. |
-| **Small and fast** | Built natively: a single **~1.3 MB** program on Windows (Rust/Direct2D), a zero-dependency **Swift/SwiftUI** app on macOS, and a single **~2.3 MB** Rust/GTK4 binary on Linux. |
+| **Small and fast** | Built natively: a single **~1.4 MB** program on Windows (Rust/Direct2D), a zero-dependency **Swift/SwiftUI** app on macOS, and a single **~2.3 MB** Rust/GTK4 binary on Linux. |
 
 <p align="center">
   <img src="docs/images/windows/pill-states.png" width="540" alt="The Windows pill at 52% (teal), 80% (amber), and 93% (red)">
@@ -104,7 +104,7 @@ If you use **Claude Pro** or **Claude Max**, your plan has two usage limits: a r
 | | Windows | macOS | Linux |
 |---|---|---|---|
 | **Where it lives** | Floating glass pill above the taskbar + system tray icon | Ring and percentage in the top menu bar | Ring and percentage in the top bar (StatusNotifierItem / AppIndicator) |
-| **Requires** | Windows 11 | macOS 14 Sonoma or later (Intel & Apple Silicon) | GTK 4 + Wayland or X11 (GNOME, KDE Plasma, XFCE, Sway/Waybar, etc.) |
+| **Requires** | Windows 11 | macOS 14 Sonoma or later (Intel & Apple Silicon) | GTK 4.10+ and glibc 2.39+ (Ubuntu 24.04, Debian 13, Fedora 40 or newer), Wayland or X11 (GNOME, KDE Plasma, XFCE, Sway/Waybar, etc.) |
 | **Details card** | Rings or bars, pace forecast, 5-hour timeline, activity stats, heatmap, settings | Identical card in native macOS popover glass | Identical card in native GTK4 + Cairo rounded glass |
 | **Start at login** | Yes (*Start with Windows*, on by default) | Yes (*Launch at login*, turn on in Settings) | Yes (*Start at login* via XDG autostart; enabled by `--install`) |
 | **Alerts** | Yes (thresholds, pace, reset) | Yes (thresholds, pace, reset), once you allow notifications in Settings | Yes (thresholds, pace, reset via desktop notifications) |
@@ -227,7 +227,7 @@ Click the menu bar ring → **⚙** → turn off **Launch at login** (if enabled
 
 ## Install on Linux
 
-**Option A: Ubuntu / Debian (`.deb` package):**
+**Option A: Ubuntu 24.04+ / Debian 13+ (`.deb` package):**
 1. Download `Claudial-vX.Y.Z-linux-x64.deb` from the **[Releases page](https://github.com/aaadnan259/Claudial/releases)**.
 2. Install it:
    ```bash
@@ -460,7 +460,7 @@ flowchart LR
 
 - **Polling & recovery:** Usage is polled every 2 minutes by default, with exponential backoff on rate limits, quick retries when offline, and an immediate refresh upon waking from sleep.
 - **Pace forecast:** Fits a line to your last 30 minutes of usage and pauses automatically whenever data goes stale.
-- **Size and speed:** Windows renders with Direct2D over Windows 11 acrylic glass in a single **~1.3 MB** executable (measured idle: 12–17 MB of private memory, 0.5–2% of one CPU core). macOS is a pure **Swift / SwiftUI / AppKit** universal app with zero external dependencies.
+- **Size and speed:** Windows renders with Direct2D over Windows 11 acrylic glass in a single **~1.4 MB** executable (measured idle: 12–17 MB of private memory, 0.5–2% of one CPU core). macOS is a pure **Swift / SwiftUI / AppKit** universal app with zero external dependencies.
 
 ---
 

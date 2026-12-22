@@ -1,0 +1,4 @@
+# Link the C runtime into Claudial.exe, so it starts on a PC without the Visual C++
+# Redistributable (vcruntime140.dll). CI checks the result with scripts/check_imports.py.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
