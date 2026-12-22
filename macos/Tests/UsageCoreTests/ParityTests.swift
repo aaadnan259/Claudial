@@ -119,7 +119,8 @@ final class ParityTests: XCTestCase {
                                        resets: num(v[1]).map { Date(timeIntervalSince1970: start + $0) })
                 }
                 let lim = LimitsSnapshot(windows: ["five_hour": window(step["five"]!), "seven_day": window(step["week"]!)],
-                                         status: FetchStatus(rawValue: step["status"] as? String ?? "ok")!, updated: at)
+                                         status: FetchStatus(rawValue: step["status"] as? String ?? "ok")!,
+                                         updated: at - (num(step["age"] as Any) ?? 0))
                 var m = buildModel(lim, history: History(samples: []), interval: 120, now: at)
                 m.verdict = (step["verdict"] as? String).flatMap(Verdict.init(rawValue:))
                 m.eta = num(step["eta"] as Any)

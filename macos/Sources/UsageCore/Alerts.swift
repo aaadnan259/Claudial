@@ -1,7 +1,7 @@
 import Foundation
 
 // Limit alerts: thresholds (once per window), timely reset notices and "limit ahead" pace
-// alerts. The same rules as rust/src/alerts.rs, with two stricter points: stale data never
+// alerts. The same rules as rust/src/alerts.rs and linux/src/alerts.rs: stale data never
 // alerts, even while the last fetch counts as ok, and percentages are rounded as on the card.
 
 /// One notification to show. `id` is the same for the same alert of the same window.
@@ -74,6 +74,10 @@ public struct AlertState: Equatable, Sendable {
     }
 }
 
+/// How far a reset may be ahead of this Mac's clock and still count as passed: the server's
+/// clock and ours can differ by a few seconds when a window rolls over.
+let resetSlack: Double = 60
+
 /// The alerts that are due now. Records them in `state` whether or not they can be shown,
 /// so allowing notifications later doesn't bring up old ones.
 public func alertsDue(_ lim: LimitsSnapshot, model: UsageModel, settings: AppSettings,
@@ -89,7 +93,7 @@ public func alertsDue(_ lim: LimitsSnapshot, model: UsageModel, settings: AppSet
         let prev = state.last[key]
         if let prev, prev.window != window, settings.alertOnReset, prev.pct >= 1,
            let reset = parseISO(prev.resets)?.timeIntervalSince1970,
-           (now - 1800...now).contains(reset) { // not one that passed long ago (asleep, not running)
+           (now - 1800...now + resetSlack).contains(reset) { // not one that passed long ago (asleep, not running)
             out.append(AlertNotice(id: "\(window)|reset", title: "Claude \(name) reset",
                                    body: "You're back to \(Fmt.displayPct(w.pct))%."))
         }
