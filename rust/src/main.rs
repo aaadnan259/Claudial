@@ -63,8 +63,8 @@ fn main() {
         let _ = SetCurrentProcessExplicitAppUserModelID(&HSTRING::from(config::AUMID));
         if install || uninstall {
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
-            if install { install::install() } else { install::uninstall() }
-            return;
+            let quiet = std::env::args().any(|a| a == "--quiet");
+            std::process::exit(if install { install::install(quiet) } else { install::uninstall(quiet) });
         }
         // Legacy mutex name kept so upgrades replace any running instance instead of double-polling.
         // After a crash restart, give the old process a moment to finish exiting.
