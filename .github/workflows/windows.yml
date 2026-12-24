@@ -65,6 +65,14 @@ jobs:
       - name: No Visual C++ runtime needed
         run: python scripts/check_imports.py target/release/Claudial.exe
 
+      # Real installs on this throwaway machine: registry, shortcuts, update, uninstall.
+      - name: Install, update and uninstall
+        timeout-minutes: 5
+        run: |
+          python scripts/install_test.py target/release/Claudial.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python scripts/install_test.py target/release/Claudial.exe --real
+
       - name: Name the artifact
         id: v
         shell: bash

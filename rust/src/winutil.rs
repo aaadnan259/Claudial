@@ -269,7 +269,7 @@ pub fn popup_menu(owner: HWND, items: &[MenuItem], bottom_y: Option<i32>) -> u32
 
 const RUN_KEY: PCWSTR = w!(r"Software\Microsoft\Windows\CurrentVersion\Run");
 /// The "Start with Windows" value name. Kept from before the Claudial rename (see config::AUMID).
-pub const RUN_VALUE: PCWSTR = w!("ClaudeUsageWidget");
+const RUN_VALUE: PCWSTR = w!("ClaudeUsageWidget");
 
 /// Is "Start with Windows" on (our value exists in the HKCU Run key)?
 pub fn autostart_enabled() -> bool {
@@ -278,16 +278,20 @@ pub fn autostart_enabled() -> bool {
 
 /// Turn "Start with Windows" on (pointing at this .exe) or off.
 pub fn set_autostart(on: bool) -> windows::core::Result<()> {
+    if on {
+        let exe = std::env::current_exe().map_err(|_| windows::core::Error::empty())?;
+        return set_autostart_to(&exe);
+    }
+    let r = unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN_KEY, RUN_VALUE) };
+    if r.is_ok() || r == ERROR_FILE_NOT_FOUND { Ok(()) } else { r.ok() }
+}
+
+/// Turn "Start with Windows" on for `exe`.
+pub fn set_autostart_to(exe: &std::path::Path) -> windows::core::Result<()> {
+    let cmd = wide(&format!("\"{}\"", exe.display()));
     unsafe {
-        if on {
-            let exe = std::env::current_exe().map_err(|_| windows::core::Error::empty())?;
-            let cmd = wide(&format!("\"{}\"", exe.display()));
-            RegSetKeyValueW(HKEY_CURRENT_USER, RUN_KEY, RUN_VALUE, REG_SZ.0,
-                            Some(cmd.as_ptr() as *const c_void), (cmd.len() * 2) as u32).ok()
-        } else {
-            let r = RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN_KEY, RUN_VALUE);
-            if r.is_ok() || r == ERROR_FILE_NOT_FOUND { Ok(()) } else { r.ok() }
-        }
+        RegSetKeyValueW(HKEY_CURRENT_USER, RUN_KEY, RUN_VALUE, REG_SZ.0,
+                        Some(cmd.as_ptr() as *const c_void), (cmd.len() * 2) as u32).ok()
     }
 }
 

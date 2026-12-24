@@ -168,6 +168,8 @@ If Claudial is already running, your numbers appear automatically within a few s
 
 The installer copies Claudial to `%LOCALAPPDATA%\Programs\Claudial`, adds **Claudial** to your Start Menu and Desktop, turns on **Start with Windows**, and launches it right away. From then on, open it from the Start Menu like any normal app. Clicking it while it's already running opens the details card.
 
+**Updating?** Download the new file and run it with `--install` the same way. It replaces the running copy and keeps your settings. From v1.4.0, updates also leave your Desktop shortcut and **Start with Windows** choices alone.
+
 **Updating from Claude Usage Widget?** Run the new file with `--install` the same way. It closes the old one, copies your settings and history from `%APPDATA%\ClaudeUsageWidget` to `%APPDATA%\Claudial`, replaces the old shortcuts and the Start-with-Windows entry, and leaves the old program folder (`%LOCALAPPDATA%\Programs\ClaudeUsageWidget`) for you to delete.
 
 <details>
@@ -189,13 +191,21 @@ cargo build --release
 ```
 To update later: `git pull`, `cargo build --release`, and run `--install` again. It replaces the running copy automatically.
 
+#### Install without any messages (v1.4.0 or later)
+For scripts: `--install --quiet` and `--uninstall --quiet` show no message boxes. The exit code is `0` if it worked and `1` if it didn't; `%APPDATA%\Claudial\widget.log` says why.
+
 #### Uninstall (Windows)
+**v1.4.0 or later:** open Windows **Settings → Apps → Installed apps**, find **Claudial**, and choose **⋯ → Uninstall**. It closes Claudial and removes the program, its shortcuts and the Start-with-Windows entry.
+
+**v1.3.0 or older:**
 1. Quit Claudial: right-click the pill or system tray icon → **Quit**.
 2. Remove shortcuts and the Start-with-Windows entry:
    ```powershell
    & "$env:LOCALAPPDATA\Programs\Claudial\Claudial.exe" --uninstall
    ```
-3. Delete `%LOCALAPPDATA%\Programs\Claudial`. To also erase settings and history, delete `%APPDATA%\Claudial`.
+3. Delete `%LOCALAPPDATA%\Programs\Claudial`.
+
+Your settings and history stay. To erase them too, delete `%APPDATA%\Claudial`.
 
 </details>
 
@@ -494,6 +504,10 @@ Run end-to-end mock network tests *(quit the installed widget first)*:
 ```powershell
 python rust\scripts\mock_network_test.py rust\target\release\Claudial.exe
 ```
+Test the installer in a temporary folder (CI also runs it with `--real`, which does real installs):
+```powershell
+python rust\scripts\install_test.py rust\target\release\Claudial.exe
+```
 
 **macOS app (`macos/`, requires Xcode or Command Line Tools)**
 ```bash
@@ -526,7 +540,7 @@ swift macos/scripts/make_icon.swift dark build/AppIcon-Dark.iconset   # on a Mac
 <summary><b>Cross-platform parity, CI & release pipeline</b></summary>
 
 - **Parity fixtures:** `shared/fixtures/parity_cases.json` defines rounding, time formatting, staleness rules, and forecast wording checked by `rust/`, `macos/`, and `linux/` tests so all three platforms never drift apart. Change shared rules there first.
-- **CI workflows:** `.github/workflows/windows.yml` runs `cargo test` + release build; `.github/workflows/macos.yml` runs `swift test`, verifies universal `arm64` + `x86_64` binaries and macOS 14 minimum, and builds an ad-hoc signed DMG; `.github/workflows/linux.yml` runs `cargo test`, `mock_network_test.py`, and builds `.tar.gz` and `.deb` packages.
+- **CI workflows:** `.github/workflows/windows.yml` runs `cargo test`, a release build, and a real install, update and uninstall; `.github/workflows/macos.yml` runs `swift test`, verifies universal `arm64` + `x86_64` binaries and macOS 14 minimum, and builds an ad-hoc signed DMG; `.github/workflows/linux.yml` runs `cargo test`, `mock_network_test.py`, and builds `.tar.gz` and `.deb` packages.
 - **Releases:** Pushing a `v*` tag (matching `rust/Cargo.toml` and `linux/Cargo.toml`) uploads all platform artifacts and `.sha256` checksums to a **draft** GitHub Release (nothing goes public until manually published). No Apple Developer secrets are required.
 
 </details>
@@ -542,7 +556,7 @@ rust/                       Windows app (native Rust)
   src/data/                   usage client, history/forecast, Claude Code log scanner
   src/ui/                     Direct2D drawing: pill, card, settings, theme, animation
   src/alerts.rs               threshold, reset, and pace notifications
-  src/install.rs              self-installer & content-hashed shortcut icon switching
+  src/install.rs              install, update, uninstall & content-hashed shortcut icon switching
 macos/                      macOS menu bar app (native Swift / SwiftUI)
   Sources/UsageCore/          shared logic mirroring rust/src/model.rs and data/
   Sources/ClaudeUsageWidget/  the app: menu bar, details card, settings, Keychain sign-in
