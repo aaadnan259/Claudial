@@ -12,7 +12,7 @@
 
 Each file has a `.sha256` file with the same name next to it (see "Check the download" below).
 
-## Before you start (both platforms)
+## Before you start (all platforms)
 Claudial (formerly Claude Usage Widget) uses **Claude Code**'s sign-in and never asks for your password. If you haven't signed in to Claude Code: open a terminal (Terminal on macOS), run `claude`, and type `/login`. Signing in to the Claude desktop app isn't enough. Full steps: [Before you start](https://github.com/aaadnan259/Claudial#before-you-start).
 
 ## Windows: install
