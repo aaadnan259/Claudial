@@ -265,7 +265,7 @@ Click the menu bar ring → **⚙** → turn off **Launch at login** (if enabled
    This installs `claudial` to `~/.local/bin/claudial`, adds **Claudial** to your app menu with Dark/Light icons, turns on **Start at login**, and launches it right away.
 
 > [!NOTE]
-> **Top-bar icon & drop-down popover on GNOME:** On GNOME (Ubuntu, Fedora, Debian, Arch; GNOME 45–50), `--install` and the `.deb` package include Claudial's native GNOME Shell companion extension (`claudial@aaadnan259.github.io`) so **single left-click** on the top-bar ring drops the details card straight down from the top bar (like on macOS) and **right-click** opens the quick menu. On KDE Plasma, XFCE, Cinnamon, and Sway/Waybar, Claudial uses `StatusNotifierItem` automatically with zero setup.
+> **Top-bar icon & drop-down popover on GNOME:** On GNOME (Ubuntu, Fedora, Debian, Arch; GNOME 45–51), `--install` and the `.deb` package include Claudial's native GNOME Shell companion extension (`claudial@aaadnan259.github.io`) so **single left-click** on the top-bar ring drops the details card straight down from the top bar (like on macOS) and **right-click** opens the quick menu. On KDE Plasma, XFCE, Cinnamon, and Sway/Waybar, Claudial uses `StatusNotifierItem` automatically with zero setup.
 >
 > **If the card opens in the middle of the screen instead of dropping down,** the extension isn't running. Turn it on with:
 >
