@@ -55,10 +55,10 @@ jobs:
           fi
 
       - name: Tests
-        run: cargo test
+        run: cargo test --locked
 
       - name: Release build
-        run: cargo build --release
+        run: cargo build --release --locked
 
       # The C runtime is linked in (.cargo/config.toml), so the exe starts on a PC
       # without the Visual C++ Redistributable.

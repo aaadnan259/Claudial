@@ -403,6 +403,8 @@ Click **⚙** in the card to customize Claudial:
 
 ## Troubleshooting
 
+Still stuck, or found a bug? [Report a problem](https://github.com/aaadnan259/Claudial/issues/new/choose). Never post your Claude sign-in or tokens there.
+
 <details>
 <summary><b>Nothing appears after opening Claudial</b></summary>
 
