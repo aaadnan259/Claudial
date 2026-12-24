@@ -15,9 +15,21 @@
 </p>
 
 <p align="center">
+  Track your Claude and Claude Code usage and get a warning before you hit a rate limit.<br>
+  Free and open source. Works with <b>Claude Pro</b> and <b>Max</b>, using the sign-in from <a href="#before-you-start">Claude Code</a>.
+</p>
+
+<p align="center">
+  <b>Download:</b>
+  <a href="#install-on-windows">Windows 11</a> &nbsp;·&nbsp;
+  <a href="#install-on-macos">macOS 14+</a> &nbsp;·&nbsp;
+  <a href="#install-on-linux">Linux</a>
+</p>
+
+<p align="center">
   <a href="#install-on-windows"><img src="https://img.shields.io/badge/Windows_11-Native_Rust_%C2%B7_~1.4_MB-0078D4?style=flat-square&logo=windows11&logoColor=white" alt="Windows 11 · Native Rust ~1.4 MB"></a>
   <a href="#install-on-macos"><img src="https://img.shields.io/badge/macOS_14%2B-Native_Swift_%C2%B7_Universal-111111?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+ · Native Swift Universal"></a>
-  <a href="#install-on-linux"><img src="https://img.shields.io/badge/Linux-Native_Rust_%C2%B7_GTK4_%C2%B7_~2.3_MB-E95420?style=flat-square&logo=linux&logoColor=white" alt="Linux · Native Rust GTK4 ~2.3 MB"></a>
+  <a href="#install-on-linux"><img src="https://img.shields.io/badge/Linux-Native_Rust_%C2%B7_GTK4_%C2%B7_~2.6_MB-E95420?style=flat-square&logo=linux&logoColor=white" alt="Linux · Native Rust GTK4 ~2.6 MB"></a>
   <a href="https://github.com/aaadnan259/Claudial/actions/workflows/windows.yml"><img src="https://img.shields.io/github/actions/workflow/status/aaadnan259/Claudial/windows.yml?style=flat-square&label=Windows%20build" alt="Windows build"></a>
   <a href="https://github.com/aaadnan259/Claudial/actions/workflows/macos.yml"><img src="https://img.shields.io/github/actions/workflow/status/aaadnan259/Claudial/macos.yml?style=flat-square&label=macOS%20build" alt="macOS build"></a>
   <a href="https://github.com/aaadnan259/Claudial/actions/workflows/linux.yml"><img src="https://img.shields.io/github/actions/workflow/status/aaadnan259/Claudial/linux.yml?style=flat-square&label=Linux%20build" alt="Linux build"></a>
@@ -85,7 +97,7 @@ If you use **Claude Pro** or **Claude Max**, your plan has two usage limits: a r
 | **Local Claude Code activity** | Estimates tokens used today, over 7 days, tokens/min right now, and a 4-week hourly activity heatmap, all read from this computer's Claude Code logs. |
 | **Helpful alerts** | Optional desktop notifications at 75% and 90%, when a limit resets, and when you're on pace to hit 100%. |
 | **Light and dark** | Follows your system theme (or lock Light/Dark), including a choice between **Dark Glass** and **Warm Light** app icons. |
-| **Small and fast** | Built natively: a single **~1.4 MB** program on Windows (Rust/Direct2D), a zero-dependency **Swift/SwiftUI** app on macOS, and a single **~2.3 MB** Rust/GTK4 binary on Linux. |
+| **Small and fast** | Built natively: a single **~1.4 MB** program on Windows (Rust/Direct2D), a zero-dependency **Swift/SwiftUI** app on macOS, and a single **~2.6 MB** Rust/GTK4 binary on Linux. |
 
 <p align="center">
   <img src="docs/images/windows/pill-states.png" width="540" alt="The Windows pill at 52% (teal), 80% (amber), and 93% (red)">
@@ -152,7 +164,7 @@ If Claudial is already running, your numbers appear automatically within a few s
    ```powershell
    .\Claudial-vX.Y.Z-windows-x64.exe --install
    ```
-3. If Windows shows **"Windows protected your PC"**, click **More info → Run anyway**. *(Claudial isn't code-signed yet, so Windows SmartScreen shows this warning on first run.)*
+3. If Windows shows **"Windows protected your PC"**, click **More info → Run anyway**. *(Claudial isn't code-signed, so Windows SmartScreen shows this warning on first run.)*
 
 The installer copies Claudial to `%LOCALAPPDATA%\Programs\Claudial`, adds **Claudial** to your Start Menu and Desktop, turns on **Start with Windows**, and launches it right away. From then on, open it from the Start Menu like any normal app. Clicking it while it's already running opens the details card.
 
@@ -193,7 +205,7 @@ To update later: `git pull`, `cargo build --release`, and run `--install` again.
 
 1. Download the universal `.dmg` from the **[Releases page](https://github.com/aaadnan259/Claudial/releases)**.
 2. Open the DMG and drag **Claudial** into your **Applications** folder.
-3. Open **Claudial** from Applications. Because it isn't notarized by Apple yet, allow it once per version:
+3. Open **Claudial** from Applications. Because it isn't notarized by Apple, allow it once per version:
    - **macOS 15 Sequoia:** Close the warning → open **System Settings → Privacy & Security** → scroll to the message about Claudial → click **Open Anyway**.
    - **macOS 14 Sonoma:** Control-click **Claudial** in Applications → click **Open** → click **Open** again.
 4. A ring and percentage appear in your menu bar. Click it for the details card, and click **⚙** if you'd like to turn on **Launch at login**.
@@ -435,7 +447,7 @@ Both builds are currently unsigned / unnotarized, triggering Gatekeeper (macOS) 
 - **Only talks to Anthropic over HTTPS**, using your existing Claude Code sign-in:
   - `api.anthropic.com`: fetches your usage numbers (Windows, macOS, and Linux).
   - `console.anthropic.com` (and `platform.claude.com` as fallback): **Windows only**, to refresh an expired OAuth sign-in the same way Claude Code does. The macOS and Linux apps are strictly read-only and never modify or renew your token.
-- **No analytics, no tracking, no third-party servers.** Neither app follows HTTP redirects, so credentials can never be forwarded elsewhere.
+- **No analytics, no tracking, no third-party servers.** None of the three apps follows HTTP redirects, so credentials can never be forwarded elsewhere.
 - **Your token** is never written to logs, shown on screen, or passed on a command line.
 - **Your password** is never asked for.
 - **On macOS**, Keychain access is strictly **read-only**.
