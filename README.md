@@ -525,7 +525,7 @@ cargo build --release
 ./target/release/claudial --demo --window
 ./target/release/claudial --snapshot /tmp/claudial-snaps
 python3 scripts/mock_network_test.py target/release/claudial
-bash scripts/make_tarball.sh 1.3.0 x64 && bash scripts/make_deb.sh 1.3.0 x64
+bash scripts/make_tarball.sh 1.4.0 x64 && bash scripts/make_deb.sh 1.4.0 x64
 ```
 
 **Icons (`assets/` & `macos/scripts/`)**
