@@ -1,0 +1,49 @@
+name: Report a problem
+description: Something in Claudial doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never post your Claude sign-in**, tokens, or the contents of `.credentials.json`. Issues are public.
+
+        The [Troubleshooting](https://github.com/aaadnan259/Claudial#troubleshooting) section covers the most common problems.
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: system-version
+    attributes:
+      label: System version
+      description: On Linux, add your desktop too.
+      placeholder: Windows 11 25H2, macOS 15.2, or Ubuntu 24.04 with GNOME 46
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Claudial version
+      description: It's in the name of the file you downloaded.
+      placeholder: 1.4.0
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead? A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log (optional)
+      description: On Windows it's `%APPDATA%\Claudial\widget.log`. Read it through before you paste it, and remove anything private.
+      render: text
