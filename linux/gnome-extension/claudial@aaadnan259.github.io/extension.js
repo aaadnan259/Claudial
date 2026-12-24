@@ -255,40 +255,60 @@ class ClaudialIndicator extends PanelMenu.Button {
             }
         });
 
+        // GNOME 50+ handles clicks with a gesture that toggles the menu for any mouse
+        // button, and no longer has a vfunc_event to override. Use our own instead.
+        if (this._clickGesture) {
+            this._clickGesture.set_enabled(false);
+            const click = new Clutter.ClickGesture();
+            click.set_recognize_on_press(true);
+            click.connect('recognize', () => {
+                if (!this._handlePress(click.get_button()))
+                    this.menu.toggle();
+            });
+            this.add_action(click);
+        }
+
         // Hidden until the Claudial daemon is running on D-Bus
         this.visible = false;
     }
 
-    // Intercept right-click on the top-bar button so left-click opens the card directly
-    // and right-click opens the quick menu (Refresh / Open data folder / Quit).
-    vfunc_event(event) {
-        if (event.type() === Clutter.EventType.BUTTON_PRESS) {
-            const btn = event.get_button();
-            if (btn === Clutter.BUTTON_SECONDARY) {
-                if (this.menu.isOpen && this._showingQuickMenu) {
-                    this.menu.close();
-                } else {
-                    this._showingQuickMenu = true;
-                    this._cardItem.visible = false;
-                    this._quickSection.actor.visible = true;
-                    if (!this.menu.isOpen)
-                        this.menu.open(true);
-                }
-                return Clutter.EVENT_STOP;
+    // Left-click opens the card directly and right-click opens the quick menu
+    // (Refresh / Open data folder / Quit). Returns true if the press needs nothing more.
+    _handlePress(btn) {
+        if (btn === Clutter.BUTTON_SECONDARY) {
+            if (this.menu.isOpen && this._showingQuickMenu) {
+                this.menu.close();
+            } else {
+                this._showingQuickMenu = true;
+                this._cardItem.visible = false;
+                this._quickSection.actor.visible = true;
+                if (!this.menu.isOpen)
+                    this.menu.open(true);
             }
-            if (btn === Clutter.BUTTON_PRIMARY) {
-                if (this.menu.isOpen && this._showingQuickMenu) {
-                    this._showingQuickMenu = false;
-                    this._cardItem.visible = true;
-                    this._quickSection.actor.visible = false;
-                    this._openCard();
-                    return Clutter.EVENT_STOP;
-                }
+            return true;
+        }
+        if (btn === Clutter.BUTTON_PRIMARY) {
+            if (this.menu.isOpen && this._showingQuickMenu) {
                 this._showingQuickMenu = false;
                 this._cardItem.visible = true;
                 this._quickSection.actor.visible = false;
+                this._openCard();
+                return true;
             }
+            this._showingQuickMenu = false;
+            this._cardItem.visible = true;
+            this._quickSection.actor.visible = false;
         }
+        return false;
+    }
+
+    // GNOME 45-49 only; newer versions use the click gesture set up in _init().
+    vfunc_event(event) {
+        if (this._clickGesture)
+            return Clutter.EVENT_PROPAGATE;
+        if (event.type() === Clutter.EventType.BUTTON_PRESS &&
+            this._handlePress(event.get_button()))
+            return Clutter.EVENT_STOP;
         return super.vfunc_event(event);
     }
 
