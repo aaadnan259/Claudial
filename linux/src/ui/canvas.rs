@@ -76,7 +76,7 @@ pub struct Canvas<'a> {
 
 impl<'a> Canvas<'a> {
     pub fn new(cr: &'a Context) -> Canvas<'a> {
-        // Explicit crisp font options so fractional and HiDPI renders never look soft.
+        // Set the font options ourselves so text stays sharp at fractional and high scales.
         if let Ok(mut fo) = cairo::FontOptions::new() {
             fo.set_antialias(cairo::Antialias::Gray);
             fo.set_hint_style(cairo::HintStyle::Slight);
@@ -380,7 +380,7 @@ pub fn measure_wrapped_height(s: &str, px: f32, weight: u32, max_w: f32, line_h:
 }
 
 /// Renders a scene directly to a PNG file (at `scale`x resolution, e.g. 2.0 for crisp retina PNGs).
-/// Works completely headless without any X11/Wayland display server.
+/// Needs no X11 or Wayland display.
 pub fn render_png<F>(w: f32, h: f32, scale: f64, out_path: &Path, draw: F) -> std::io::Result<()>
 where
     F: FnOnce(&mut Canvas<'_>),

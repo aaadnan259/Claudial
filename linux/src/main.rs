@@ -1,4 +1,4 @@
-//! Claudial for Linux — entry point: CLI flags, diagnostics, installer, snapshots, and GTK4 app.
+//! Entry point for Claudial on Linux: command-line flags, diagnostics, installer, snapshots and the GTK4 app.
 
 #![allow(clippy::too_many_arguments)]
 

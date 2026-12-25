@@ -159,7 +159,7 @@ def render(size, variant="dark"):
     spark = draw_spark(S, c, p["spokes"], S * p["spoke"], S * p["spoke_w"], v["spoke_top"], v["spoke_bot"])
     out.alpha_composite(spark)
 
-    # Subtle edge rim highlight/hairline
+    # Thin highlight around the edge
     rim_layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     ImageDraw.Draw(rim_layer).rounded_rectangle(
         tile_box, rad, outline=v["rim"], width=max(1, round(S * p["rim_w"]))

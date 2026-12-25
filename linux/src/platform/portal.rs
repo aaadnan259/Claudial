@@ -94,9 +94,9 @@ pub fn mutter_primary_scale() -> Option<f64> {
     fallback
 }
 
-/// Spawns lightweight background watchers for:
+/// Starts background watchers for:
 /// 1. XDG portal `SettingChanged` (dark/light system theme switches),
-/// 2. `systemd-logind` `PrepareForSleep(false)` (instant wake recovery after suspend).
+/// 2. `systemd-logind` `PrepareForSleep(false)` (refresh right after waking from sleep).
 pub fn spawn_watchers<FTheme, FWake>(
     is_light: Arc<AtomicBool>,
     on_theme_change: FTheme,

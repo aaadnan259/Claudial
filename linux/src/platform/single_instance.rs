@@ -1,5 +1,5 @@
 //! Single-instance lock and IPC via a local Unix domain socket.
-//! A second launch sends `"show"` to the running instance and exits cleanly.
+//! A second launch sends `"show"` to the running instance and exits.
 //! Test runs with `CUW_DATA_DIR` put their socket inside that folder so they never
 //! collide with the user's installed Claudial instance.
 
