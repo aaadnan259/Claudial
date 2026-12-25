@@ -1,6 +1,6 @@
 //! Top-bar ring icon and label formatting for StatusNotifierItem (`IconPixmap` + `XAyatanaLabel`).
 //! Matches macOS `MenuBarIcon.swift`:
-//! - Normal: calm emerald-teal ring (high contrast on both dark and light panels)
+//! - Normal: teal ring that shows up on both dark and light panels
 //! - 75%+: amber ring; 90%+: red ring
 //! - Stale: grey ring with an amber dot in the top-right corner
 //! - No data / signed out: empty track
@@ -64,7 +64,7 @@ pub fn render_ring_pixmap(pct: Option<f64>, level: Level, fresh: FreshState, siz
             let dr = (s * 0.17).max(2.6);
             let dx = s - dr - s * 0.04;
             let dy = dr + s * 0.04;
-            // Subtle dark halo so the dot separates cleanly from the ring
+            // Dark edge so the dot stands out from the ring
             cr.new_sub_path();
             cr.arc(dx, dy, dr + 1.0, 0.0, TAU);
             cr.set_source_rgba(0.08, 0.09, 0.12, 0.85);

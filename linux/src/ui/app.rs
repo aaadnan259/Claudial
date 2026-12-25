@@ -370,7 +370,7 @@ pub fn run(demo: bool, window_mode: bool) -> Result<(), String> {
     let tx_act = cmd_tx.clone();
 
     app.connect_activate(move |app| {
-        // Keep the GTK main loop alive even when the card window is hidden!
+        // Keep the GTK main loop running while the card window is hidden.
         let _hold = app.hold();
         // Store the guard on the application so it stays alive until app.quit().
         unsafe {
@@ -441,7 +441,7 @@ pub fn run(demo: bool, window_mode: bool) -> Result<(), String> {
             win.add_action(&act_quit);
         }
 
-        // Helper: resize window to fit card height cleanly
+        // Resize the window to fit the card.
         let resize_card = {
             let st = state_act.clone();
             let win_c = win.clone();
@@ -469,7 +469,7 @@ pub fn run(demo: bool, window_mode: bool) -> Result<(), String> {
             }
         };
 
-        // Helper: ensure 60fps animation timer runs ONLY while animating
+        // Run the 60 fps timer only while something is animating.
         let maybe_start_anim = {
             let st = state_act.clone();
             let area_c = area.clone();
@@ -508,7 +508,7 @@ pub fn run(demo: bool, window_mode: bool) -> Result<(), String> {
             }
         };
 
-        // Helper: show/hide card
+        // Show or hide the card.
         let show_card = {
             let st = state_act.clone();
             let win_c = win.clone();
@@ -848,7 +848,7 @@ pub fn run(demo: bool, window_mode: bool) -> Result<(), String> {
             });
         }
 
-        // Fast 50ms command-channel poll (wakes cleanly for D-Bus tray / IPC / worker events)
+        // Check for tray, second-launch and worker messages every 50 ms.
         {
             let st = state_act.clone();
             let rx_c = rx_act.clone();
@@ -1049,8 +1049,8 @@ pub fn run(demo: bool, window_mode: bool) -> Result<(), String> {
             });
         }
 
-        // In --demo or --window mode, open the card right away so the user sees it immediately.
-        // In normal startup (e.g. login autostart), live quietly in the top bar (unless no tray).
+        // With --demo or --window, open the card right away.
+        // Otherwise start in the top bar only, unless there is no tray.
         let open_now = {
             let s = state_act.borrow();
             s.demo || s.window_mode || s.tray.is_none()

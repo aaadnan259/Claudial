@@ -69,7 +69,7 @@ jobs:
           test "$("$APP" --version)" = "${{ steps.v.outputs.version }}"
           # the Intel slice too, through Rosetta when it's available on the runner
           arch -x86_64 "$APP" --version || echo "Rosetta not available; Intel slice not run"
-          # no sign-in on the runner: diagnostics must say so cleanly (exit 2), not crash
+          # no sign-in on the runner: diagnostics must say so (exit 2), not crash
           set +e
           HOME="$RUNNER_TEMP/empty-home" CUW_CREDS_PATH="$RUNNER_TEMP/none.json" "$APP" --diagnose
           code=$?

@@ -1,5 +1,5 @@
 //! Desktop notifications via `org.freedesktop.Notifications` over session D-Bus,
-//! with a graceful fallback to `notify-send`.
+//! or `notify-send` if that fails.
 
 use crate::logf;
 use std::collections::HashMap;

@@ -274,8 +274,8 @@ impl Surface {
 }
 
 /// A small marker (a dot) with a pulsing halo, as two child layers over a surface.
-/// The pulse — the halo growing from r 4 to 12 while fading from 70% to 0 every 1.8 s,
-/// ease-out — is a DirectComposition animation that Windows runs itself, so it costs
+/// Every 1.8 s the halo grows from r 4 to 12 and fades from 70% to 0 (ease-out). It's a
+/// DirectComposition animation that Windows runs itself, so it costs
 /// this process nothing per frame.
 pub struct Halo {
     halo: IDCompositionVisual,

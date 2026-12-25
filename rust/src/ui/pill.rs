@@ -2,7 +2,7 @@
 //! Supports stale, pending, error dot, idle dimming, and 90%+ pulse states. Coordinates are DIPs.
 
 use super::anim::{Tween, pulse};
-use super::gfx::{Align, Canvas, Rgba};
+use super::gfx::{Align, Canvas};
 use super::theme::Theme;
 use crate::model::{FreshState, Level, Model, Row};
 use std::time::Instant;
@@ -276,9 +276,4 @@ pub fn pill_key(m: &Model, style: &str, dim: bool, light: bool) -> String {
     let rows: Vec<String> = m.rows.iter().take(2)
         .map(|r| format!("{}|{:?}|{}|{:?}|{}", r.short, r.pct_i, r.pct, r.level, r.reset_short)).collect();
     format!("{style}|{dim}|{light}|{}|{}|{:?}|{}|{}", m.status, m.error, m.fresh.state, m.fresh.label, rows.join(";"))
-}
-
-#[allow(dead_code)]
-pub fn color_of(t: &Theme, l: Level) -> Rgba {
-    t.level(l).1
 }

@@ -145,7 +145,7 @@ class ClaudialIndicator extends PanelMenu.Button {
         this._panelBox.add_child(this._label);
         this.add_child(this._panelBox);
 
-        // Style the anchored drop-down popover cleanly
+        // Style the popover
         this.menu.actor.add_style_class_name('claudial-popover');
 
         // Main card surface inside the anchored popover

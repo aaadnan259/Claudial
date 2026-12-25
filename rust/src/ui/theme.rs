@@ -21,7 +21,7 @@ pub struct Theme {
     pub body: Rgba,
 }
 
-/// Scale tint alpha down so live DWM acrylic shows through cleanly.
+/// Scale tint alpha down so the live DWM acrylic shows through.
 const TINT_OVER_ACRYLIC: f32 = 0.55;
 
 pub fn dark() -> Theme {

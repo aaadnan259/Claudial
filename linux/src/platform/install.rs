@@ -33,7 +33,7 @@ fn is_gnome_session() -> bool {
 }
 
 /// Installs the GNOME Shell extension files. Returns `true` if the user needs to log out
-/// and back in once for GNOME Shell (Wayland) to discover the brand-new extension.
+/// and back in once for GNOME Shell (Wayland) to find the new extension.
 fn install_gnome_extension(test_mode: bool) -> bool {
     let dir = gnome_ext_dir();
     if fs::create_dir_all(&dir).is_err() {

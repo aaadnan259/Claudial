@@ -1173,7 +1173,7 @@ unsafe extern "system" fn host_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
             with_app(|a| a.limits.refresh_by_user());
             LRESULT(0)
         }
-        // Asked to close (the installer updating it, or Windows): quit cleanly so the tray
+        // Asked to close (the installer updating it, or Windows): quit normally so the tray
         // icon is removed instead of lingering.
         WM_CLOSE => {
             with_app(|a| a.quit());

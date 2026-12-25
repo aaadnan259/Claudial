@@ -1,4 +1,4 @@
-//! Claudial — entry point: process setup, single instance, crash recovery,
+//! Entry point: process setup, single instance, crash recovery,
 //! and the app's message loop.
 #![cfg_attr(not(test), windows_subsystem = "windows")]
 // Drawing helpers take position, size, alignment, colour and runs; a parameter struct

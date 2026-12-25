@@ -1,9 +1,9 @@
-//! Session D-Bus service (`dev.claudial.Service`) consumed by the native GNOME Shell
+//! Session D-Bus service (`dev.claudial.Service`) used by the GNOME Shell
 //! top-bar extension (`claudial@aaadnan259.github.io`).
 //!
-//! Renders the exact same `CardView` via Cairo into a tmpfs BGRA buffer so GNOME Shell
-//! displays our pixel-identical 360 px details card directly inside an anchored drop-down
-//! popover beneath the top-bar ring, with single left-click open and zero UI drift.
+//! Draws the same `CardView` with Cairo into a BGRA buffer on tmpfs. GNOME Shell shows it in
+//! a popover under the top-bar ring, so the 360 px card looks the same there as in our own
+//! window. One left-click opens it.
 
 use crate::config::{Store, data_dir};
 use crate::data::fetch::LimitsFetcher;

@@ -150,7 +150,7 @@ check("HTTP 302 redirect is refused (never forwarded)", r.returncode == 5 and pa
 
 # 7) Non-loopback CUW_USAGE_URL is refused (falls back, doesn't hit evil host)
 evil_env = dict(base_env, CUW_USAGE_URL="http://127.0.0.1.evil.invalid/usage")
-# Verify warning is logged cleanly by checking --snapshot (no network)
+# --snapshot needs no network, so use it to check that the warning is logged
 snap_dir = os.path.join(tmp, "snaps")
 r = run_cli(["--snapshot", snap_dir])
 expected_pngs = [
