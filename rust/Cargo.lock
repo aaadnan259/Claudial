@@ -64,7 +64,7 @@ dependencies = [
 
 [[package]]
 name = "claude_usage_widget"
-version = "1.4.2"
+version = "1.4.3"
 dependencies = [
  "chrono",
  "chrono-tz",
