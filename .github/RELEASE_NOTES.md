@@ -1,15 +1,17 @@
-## What's new in v1.4.2
-This version has two Linux fixes. The Windows and macOS apps work the same as in v1.4.0, so there's no need to update there.
+## What's new in v1.4.3
+This version has two fixes for the Linux tray icon on KDE Plasma. The Windows and macOS apps work the same as in v1.4.0, so there's no need to update there.
 
-- **Claudial tells you when `curl` is missing.** It uses `curl` to fetch your limits, and Ubuntu Desktop doesn't include it. After installing the `.tar.gz`, the card said "Can't reach Anthropic" even with a working connection. Now the card and the installer say what's missing and how to install it. The `.deb` always installed `curl` for you.
-- **No more white frame around the card** on GNOME with a light theme, such as Ubuntu's default.
+- **The ring is easy to see before you sign in.** On a dark panel, it was almost invisible until Claudial had a percentage to show.
+- **Right-click works while the card is open.** The first right-click on the ring only closed the card. Now it opens the menu.
 
-**Updating on GNOME:** log out and back in once after installing, so GNOME loads the new version of the extension.
+If you use GNOME and already have v1.4.2, nothing changes for you.
+
+**Updating on GNOME from v1.4.1 or older:** log out and back in once after installing, so GNOME loads the new version of the extension.
 
 ## Downloads
-- **Windows 11**: `Claudial-v1.4.2-windows-x64.exe`
-- **macOS 14 or later** (Apple Silicon and Intel): `Claudial-v1.4.2-macOS-universal.dmg`
-- **Linux** (GTK 4): `Claudial-v1.4.2-linux-x64.deb` or `Claudial-v1.4.2-linux-x64.tar.gz`
+- **Windows 11**: `Claudial-v1.4.3-windows-x64.exe`
+- **macOS 14 or later** (Apple Silicon and Intel): `Claudial-v1.4.3-macOS-universal.dmg`
+- **Linux** (GTK 4): `Claudial-v1.4.3-linux-x64.deb` or `Claudial-v1.4.3-linux-x64.tar.gz`
 
 Each file has a `.sha256` file with the same name next to it (see "Check the download" below).
 
@@ -19,7 +21,7 @@ Claudial (formerly Claude Usage Widget) uses **Claude Code**'s sign-in and never
 ## Windows: install
 1. Download the `.exe`.
 2. In File Explorer, right-click an empty spot in its folder → **Open in Terminal**, and run (with your file's name):
-   `.\Claudial-v1.4.2-windows-x64.exe --install`
+   `.\Claudial-v1.4.3-windows-x64.exe --install`
 3. If Windows shows **"Windows protected your PC"**, click **More info → Run anyway**. The app isn't code-signed.
 
 It installs to `%LOCALAPPDATA%\Programs\Claudial`, adds Start menu and Desktop shortcuts, turns on Start with Windows and starts. To update, run the new file with `--install` the same way: it replaces the running copy and keeps your settings. To remove it, use **Settings → Apps → Installed apps**. Updating from Claude Usage Widget works the same way.
@@ -36,7 +38,7 @@ This build is not signed with an Apple Developer ID and not notarized, so macOS 
 Please don't turn off Gatekeeper. More: [Install on macOS](https://github.com/aaadnan259/Claudial#install-on-macos).
 
 ## Linux: install
-- **Ubuntu 24.04+ / Debian 13+:** `sudo apt install ./Claudial-v1.4.2-linux-x64.deb`
+- **Ubuntu 24.04+ / Debian 13+:** `sudo apt install ./Claudial-v1.4.3-linux-x64.deb`
 - **Any distro:** extract the `.tar.gz` and run `./claudial --install`. No sudo needed. It needs `curl`; if that's missing, Claudial tells you.
 
 On GNOME, if the card opens in the middle of the screen, turn the extension on with `gnome-extensions enable claudial@aaadnan259.github.io`. If it stays off, run `gsettings set org.gnome.shell disable-user-extensions false`. More: [Install on Linux](https://github.com/aaadnan259/Claudial#install-on-linux).
@@ -44,7 +46,7 @@ On GNOME, if the card opens in the middle of the screen, turn the extension on w
 ## Check the download (optional)
 Put the `.sha256` file next to the download, then in that folder:
 - **Windows** (PowerShell; prints `True`):
-  `(Get-FileHash .\Claudial-v1.4.2-windows-x64.exe).Hash -eq (Get-Content .\Claudial-v1.4.2-windows-x64.exe.sha256).Split(' ')[0]`
+  `(Get-FileHash .\Claudial-v1.4.3-windows-x64.exe).Hash -eq (Get-Content .\Claudial-v1.4.3-windows-x64.exe.sha256).Split(' ')[0]`
 - **macOS** (Terminal; prints `<file name>: OK`):
-  `shasum -a 256 -c Claudial-v1.4.2-macOS-universal.dmg.sha256`
-- **Linux** (Terminal): `sha256sum -c Claudial-v1.4.2-linux-x64.deb.sha256`
+  `shasum -a 256 -c Claudial-v1.4.3-macOS-universal.dmg.sha256`
+- **Linux** (Terminal): `sha256sum -c Claudial-v1.4.3-linux-x64.deb.sha256`
