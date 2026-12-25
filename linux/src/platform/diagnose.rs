@@ -3,7 +3,7 @@
 //! Never prints a token. Sends at most one request to the usage endpoint.
 
 use crate::config::{VERSION, claude_dir, creds_path, data_dir, load_json};
-use crate::data::fetch::{FetchError, http_json, http_status, login_ended, parse_usage, read_credentials, usage_url};
+use crate::data::fetch::{FetchError, NO_CURL, http_json, http_status, login_ended, parse_usage, read_credentials, usage_url};
 use crate::data::{now, ts};
 use crate::model::{fmt_day_time, fmt_dur};
 use crate::platform::autostart;
@@ -93,6 +93,10 @@ pub fn run() -> i32 {
         }
         Err(FetchError::Connection(e)) => {
             println!("   Connection failed: {e}");
+            6
+        }
+        Err(FetchError::NoCurl) => {
+            println!("   {NO_CURL}. Claudial needs it to fetch your limits. On Ubuntu or Debian: sudo apt install curl");
             6
         }
         Err(FetchError::Unexpected(e)) => {

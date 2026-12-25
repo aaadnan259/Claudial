@@ -27,6 +27,9 @@ pub const USER_AGENT: &str = "claude-usage-widget/3.0";
 /// the tokens and writes `loginEnded`, e.g. after the sign-in's time limit): the fix is
 /// `/login`, not waiting for a renewal.
 pub const SIGNIN_ENDED: &str = "Sign-in ended";
+/// The `error` shown when the system has no `curl`. Some distros, Ubuntu Desktop included,
+/// don't ship it, and only the .deb pulls it in: waiting for the network won't help.
+pub const NO_CURL: &str = "curl isn't installed";
 
 /// True if a credentials file's `claudeAiOauth` carries Claude Code's `loginEnded` marker.
 pub fn login_ended(creds: &Value) -> bool {
@@ -109,6 +112,7 @@ pub fn offline_retry(fails: u32) -> f64 {
 pub enum FetchError {
     Http(u16),
     Connection(String),
+    NoCurl,
     Unexpected(String),
 }
 
@@ -151,6 +155,24 @@ fn curl_bin() -> &'static str {
     }
 }
 
+/// Whether `curl` can be started at all.
+pub fn curl_available() -> bool {
+    Command::new(curl_bin())
+        .arg("--version")
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .is_ok()
+}
+
+fn spawn_error(e: std::io::Error) -> FetchError {
+    match e.kind() {
+        std::io::ErrorKind::NotFound => FetchError::NoCurl,
+        _ => FetchError::Connection(e.to_string()),
+    }
+}
+
 pub fn http_json(url: &str, headers: &[(&str, String)]) -> Result<Value, FetchError> {
     let mut hdr: Vec<(String, String)> = headers.iter().map(|(k, v)| (k.to_string(), v.clone())).collect();
     hdr.push(("User-Agent".into(), USER_AGENT.into()));
@@ -183,7 +205,7 @@ pub fn http_json(url: &str, headers: &[(&str, String)]) -> Result<Value, FetchEr
         .join("\n");
 
     let out = (|| {
-        let mut child = cmd.spawn().map_err(|e| FetchError::Connection(e.to_string()))?;
+        let mut child = cmd.spawn().map_err(spawn_error)?;
         let _in_flight = InFlight::new(&child);
         if let Some(mut stdin) = child.stdin.take() {
             let _ = stdin.write_all(stdin_text.as_bytes());
@@ -623,6 +645,12 @@ impl LimitsFetcher {
                 logf!("WARNING usage fetch failed: {e}");
                 self.set_status("error", "Offline");
             }
+            Err(FetchError::NoCurl) => {
+                // Same quick retries as offline, so installing curl is picked up without a restart
+                self.fails.fetch_add(1, Ordering::Relaxed);
+                logf!("WARNING usage fetch failed: {NO_CURL}");
+                self.set_status("error", NO_CURL);
+            }
         }
     }
 
@@ -722,6 +750,14 @@ mod tests {
         assert!(t0.elapsed().as_secs() < 8);
         assert!(IN_FLIGHT.lock().unwrap().is_empty());
         drop(hold);
+    }
+
+    #[test]
+    fn a_missing_curl_is_not_reported_as_offline() {
+        let e = Command::new("claudial-no-such-program").spawn().unwrap_err();
+        assert!(matches!(spawn_error(e), FetchError::NoCurl));
+        let e = std::io::Error::from(std::io::ErrorKind::PermissionDenied);
+        assert!(matches!(spawn_error(e), FetchError::Connection(_)));
     }
 
     #[test]
