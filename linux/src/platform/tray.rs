@@ -18,6 +18,7 @@ pub enum TrayEvent {
     Refresh,
     OpenFolder,
     Quit,
+    MenuOpen(bool), // the tray icon's own menu opened or closed
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -327,8 +328,11 @@ impl DbusMenu {
     }
 
     fn event(&self, id: i32, event_id: String, _data: OwnedValue, _timestamp: u32) {
-        if event_id != "clicked" {
-            return;
+        match event_id.as_str() {
+            "opened" if id == 0 => return (self.shared.on_event)(TrayEvent::MenuOpen(true)),
+            "closed" if id == 0 => return (self.shared.on_event)(TrayEvent::MenuOpen(false)),
+            "clicked" => {}
+            _ => return,
         }
         match id {
             1 => {

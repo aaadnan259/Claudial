@@ -39,6 +39,7 @@ enum UiCmd {
     ThemeChanged,
     Wake,
     ShellPresence(bool),
+    TrayMenuClosed,
 }
 
 struct AppState {
@@ -272,8 +273,11 @@ pub fn run(demo: bool, window_mode: bool) -> Result<(), String> {
     let init_model = build_model(&init_snap, &history, interval, now());
     let init_tray = build_tray_state(&init_model, store.cfg_bool("menu_bar_shows_weekly"), window_mode, true);
 
+    // Set straight from the D-Bus thread, so it is already true when the card loses focus.
+    let tray_menu_open = Arc::new(AtomicBool::new(false));
     let tray_handle = {
         let tx = cmd_tx.clone();
+        let menu_open = tray_menu_open.clone();
         tray::spawn(init_tray, move |ev| match ev {
             tray::TrayEvent::ToggleCard(tok) => {
                 let _ = tx.send(UiCmd::Toggle(tok));
@@ -286,6 +290,12 @@ pub fn run(demo: bool, window_mode: bool) -> Result<(), String> {
             }
             tray::TrayEvent::Quit => {
                 let _ = tx.send(UiCmd::Quit);
+            }
+            tray::TrayEvent::MenuOpen(open) => {
+                menu_open.store(open, Ordering::Relaxed);
+                if !open {
+                    let _ = tx.send(UiCmd::TrayMenuClosed);
+                }
             }
         })
     };
@@ -797,13 +807,15 @@ pub fn run(demo: bool, window_mode: bool) -> Result<(), String> {
         }
 
         // Click outside (focus lost) closes the card in normal mode, with a brief grace window
-        // so Wayland focus handoff right after opening never immediately hides it.
+        // so Wayland focus handoff right after opening never immediately hides it. The card stays
+        // while the tray icon's menu is open: KDE dismisses open menus when a window closes.
         {
             let st = state_act.clone();
+            let menu_open = tray_menu_open.clone();
             let hide_c = hide_card.clone();
             let pop_c = popover.clone();
             win.connect_is_active_notify(move |w| {
-                if w.is_active() || !w.is_visible() || pop_c.is_visible() {
+                if w.is_active() || !w.is_visible() || pop_c.is_visible() || menu_open.load(Ordering::Relaxed) {
                     return;
                 }
                 let should_hide = {
@@ -847,6 +859,7 @@ pub fn run(demo: bool, window_mode: bool) -> Result<(), String> {
             let hide_c = hide_card.clone();
             let resize_c = resize_card.clone();
             let anim_c = maybe_start_anim.clone();
+            let menu_open = tray_menu_open.clone();
             glib::timeout_add_local(Duration::from_millis(50), move || {
                 let mut cmds = Vec::new();
                 while let Ok(c) = rx_c.borrow().try_recv() {
@@ -874,6 +887,21 @@ pub fn run(demo: bool, window_mode: bool) -> Result<(), String> {
                             } else {
                                 show_c(tok);
                             }
+                        }
+                        UiCmd::TrayMenuClosed => {
+                            // Now do what losing focus to the menu would have done. The short wait
+                            // lets a click on "Hide Claudial" arrive first, or focus come back.
+                            let (st, win, hide) = (st.clone(), win_c.clone(), hide_c.clone());
+                            let menu_open = menu_open.clone();
+                            glib::timeout_add_local_once(Duration::from_millis(200), move || {
+                                if win.is_visible()
+                                    && !win.is_active()
+                                    && !menu_open.load(Ordering::Relaxed)
+                                    && !st.borrow().window_mode
+                                {
+                                    hide();
+                                }
+                            });
                         }
                         UiCmd::ShellPresence(_active) => {
                             st.borrow_mut().sync_tray(win_c.is_visible());
