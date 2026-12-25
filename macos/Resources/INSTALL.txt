@@ -28,4 +28,4 @@ this Mac: run `claude` in Terminal, then /login. macOS may ask whether
 "security" may read the "Claude Code-credentials" Keychain item: that's how the
 app reads Claude Code's existing sign-in. It never changes it.
 
-More: https://github.com/aaadnan259/Claudial/blob/main/docs/MACOS.md
+More: https://github.com/aaadnan259/Claudial#install-on-macos
