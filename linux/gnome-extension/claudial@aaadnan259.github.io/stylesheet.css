@@ -26,6 +26,12 @@
     border-radius: 20px;
 }
 
+.claudial-popover.claudial-card .popup-menu-content {
+    background-color: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
 .claudial-tooltip {
     background-color: rgba(14, 15, 22, 0.94);
     color: #f4f5f8;

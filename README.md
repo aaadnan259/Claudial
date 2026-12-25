@@ -258,6 +258,9 @@ Click the menu bar ring → **⚙** → turn off **Launch at login** (if enabled
 3. Launch **Claudial** from your application menu (or run `claudial` in a terminal). A ring and percentage appear in your top bar. Click it for the details card, and click **⚙** to toggle **Start at login** or **Weekly % in top bar**.
 
 **Option B: Any Linux distro (`.tar.gz` self-installer, no sudo needed):**
+
+This option needs `curl`, which Ubuntu Desktop doesn't include. If `curl --version` isn't found, install it first (on Ubuntu or Debian: `sudo apt install curl`). The `.deb` package does this for you.
+
 1. Download `Claudial-vX.Y.Z-linux-x64.tar.gz` from **[Releases](https://github.com/aaadnan259/Claudial/releases)**, extract it, and run:
    ```bash
    ./claudial --install
@@ -422,6 +425,7 @@ Claudial keeps your last known numbers visible while clearly marking them out of
 | Reason | What to do |
 |---|---|
 | **Offline / Can't reach Anthropic** | Check your internet connection. Otherwise do nothing. It retries at 10 s, 20 s, 40 s, and 80 s and recovers automatically. |
+| **curl isn't installed** *(Linux)* | Install `curl` (on Ubuntu or Debian: `sudo apt install curl`). Numbers appear within two minutes. |
 | **Sign-in expired** | Open a terminal and run `claude`. Claude Code renews its sign-in and Claudial picks it up automatically (run `/login` if Claude Code asks). |
 | **Rate-limited, retrying** | Nothing needed. Anthropic asked it to slow down, so it backs off and retries safely. |
 | **Not signed in** | Follow [Before you start](#before-you-start). Numbers appear within seconds of `/login`. |

@@ -101,6 +101,13 @@ pub fn empty_text(status: &str, error: &str) -> (&'static str, String) {
                 .into(),
         ),
         "loading" => ("Loading…", String::new()),
+        "error" if error == crate::data::fetch::NO_CURL => (
+            "Claudial needs curl",
+            "Claudial uses curl, a small system tool, to fetch your limits, and it isn't installed.\n\
+             1. Install curl. On Ubuntu or Debian, run sudo apt install curl in a terminal.\n\
+             2. Your limits appear here within two minutes, no restart needed."
+                .into(),
+        ),
         _ => ("Can't reach Anthropic", error.to_string()),
     }
 }
@@ -772,6 +779,9 @@ mod tests {
         assert!(ended.1.contains("/login"));
         assert_eq!(empty_text("expired", "Sign-in expired").0, "Your sign-in expired");
         assert_eq!(empty_text("error", "Offline"), ("Can't reach Anthropic", "Offline".to_string()));
+        let no_curl = empty_text("error", crate::data::fetch::NO_CURL);
+        assert_eq!(no_curl.0, "Claudial needs curl");
+        assert!(no_curl.1.contains("sudo apt install curl"));
         for s in ["setup", "signin", "expired"] {
             let b: Vec<&Hit> = empty_buttons(s).iter().map(|(_, h)| h).collect();
             assert_eq!(b, [&Hit::Retry, &Hit::Guide], "{s}");

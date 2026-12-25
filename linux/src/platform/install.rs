@@ -2,6 +2,7 @@
 //! and live desktop-entry icon switching when `icon_theme` changes.
 
 use crate::config::{Store, data_dir, home_dir, xdg_data_home};
+use crate::data::fetch::curl_available;
 use crate::platform::{autostart, single_instance};
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
@@ -291,6 +292,10 @@ pub fn install() -> i32 {
         }
         let _ = cmd.spawn();
         println!("Claudial is now running in your top bar.");
+        if !curl_available() {
+            println!("Note: curl isn't installed, and Claudial needs it to fetch your limits.");
+            println!("      On Ubuntu or Debian, install it with: sudo apt install curl");
+        }
         if needs_relogin {
             println!("Note: log out and back in once for GNOME Shell to activate the native top-bar drop-down popover.");
         }
