@@ -199,6 +199,17 @@ class ClaudialIndicator extends PanelMenu.Button {
         this.menu.addMenuItem(this._quickSection);
         this._quickSection.actor.visible = false;
 
+        // The card draws its own background, so the theme's menu background would show as
+        // a frame around it (white in Ubuntu's light theme). The quick menu still needs it.
+        const syncCardClass = () => {
+            if (this._cardItem.visible)
+                this.menu.actor.add_style_class_name('claudial-card');
+            else
+                this.menu.actor.remove_style_class_name('claudial-card');
+        };
+        this._cardItem.connect('notify::visible', syncCardClass);
+        syncCardClass();
+
         // Wire pointer & keyboard events on the card
         this._cardActor.connect('motion-event', (_a, ev) => {
             const [lx, ly] = this._localCoords(ev);
