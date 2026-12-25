@@ -81,15 +81,21 @@ pub fn render_ring_pixmap(pct: Option<f64>, level: Level, fresh: FreshState, siz
     let data = surf.data().expect("surface data");
     let mut argb = Vec::with_capacity((size * size * 4) as usize);
     // Cairo Format::ARgb32 on little-endian x86_64/arm64 stores BGRA (premultiplied) in memory.
-    // StatusNotifierItem IconPixmap expects network-byte-order ARGB32 (big-endian: A, R, G, B).
+    // StatusNotifierItem IconPixmap expects network-byte-order ARGB32 (big-endian: A, R, G, B)
+    // with straight alpha. Premultiplied colors make KDE draw the half-transparent track almost
+    // invisible on a dark panel.
+    let straight = |c: u8, a: u8| match a {
+        0 => 0,
+        _ => ((c as u32 * 255 + a as u32 / 2) / a as u32).min(255) as u8,
+    };
     for y in 0..size as usize {
         let row = &data[y * stride..y * stride + (size as usize) * 4];
         for px in row.chunks_exact(4) {
             let (b, g, r, a) = (px[0], px[1], px[2], px[3]);
             argb.push(a);
-            argb.push(r);
-            argb.push(g);
-            argb.push(b);
+            argb.push(straight(r, a));
+            argb.push(straight(g, a));
+            argb.push(straight(b, a));
         }
     }
     (size, size, argb)
@@ -243,6 +249,13 @@ mod tests {
 
     #[test]
     fn ring_pixmap_dimensions_and_argb_length() {
+        // Without a percentage only the translucent track is drawn: 32% of a light gray.
+        let (w, _, track) = render_ring_pixmap(None, Level::Ok, FreshState::None, 44);
+        let solid = (0..w).map(|x| &track[((22 * w + x) * 4) as usize..][..4]).max_by_key(|p| p[0]).unwrap();
+        for (got, want) in solid.iter().zip([82i32, 191, 199, 214]) {
+            assert!((*got as i32 - want).abs() <= 3, "track pixel {solid:?} is not straight alpha");
+        }
+
         let (w, h, bytes) = render_ring_pixmap(Some(80.0), Level::Warn, FreshState::Fresh, 22);
         assert_eq!((w, h, bytes.len()), (22, 22, 22 * 22 * 4));
         assert!(bytes.iter().any(|&b| b != 0));
