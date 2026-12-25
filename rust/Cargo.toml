@@ -1,6 +1,6 @@
 [package]
 name = "claude_usage_widget"
-version = "1.4.1"
+version = "1.4.2"
 edition = "2024"
 description = "Native Windows 11 taskbar widget for Claude plan limits"
 
